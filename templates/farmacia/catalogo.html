@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Farmacia{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-pills text-success"></i> Catálogo de Farmacia</h2>
+                {% if current_user.is_authenticated and current_user.rol in ['admin', 'veterinario'] %}
+                <div>
+                    <a href="{{ url_for('inventario_farmacia') }}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-boxes"></i> Inventario
+                    </a>
+                    <a href="{{ url_for('ventas_farmacia') }}" class="btn btn-outline-success me-2">
+                        <i class="fas fa-cash-register"></i> Ventas
+                    </a>
+                    <a href="{{ url_for('recetas_veterinarias') }}" class="btn btn-outline-info me-2">
+                        <i class="fas fa-prescription-bottle-alt"></i> Recetas
+                    </a>
+                    <button class="btn btn-outline-warning" onclick="imprimirCatalogo()">
+                        <i class="fas fa-print"></i> Imprimir Catálogo
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-pills fa-2x mb-2"></i>
+                            <h3 id="totalProductos">{{ productos|selectattr('disponible')|selectattr('stock', '>', 0)|list|length }}</h3>
+                            <p class="mb-0">Productos Disponibles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-tags fa-2x mb-2"></i>
+                            <h3 id="totalCategorias">{{ productos|map(attribute='categoria')|unique|list|length }}</h3>
+                            <p class="mb-0">Categorías</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                            <h3 id="valorTotal">Bs{{ "%.2f"|format(productos|selectattr('disponible')|selectattr('stock', '>', 0)|sum(attribute='precio')|default(0)) }}</h3>
+                            <p class="mb-0">Valor Total en Catálogo</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                            <h3 id="stockBajo">{{ productos|selectattr('stock', '<=', 10)|selectattr('stock', '>', 0)|list|length }}</h3>
+                            <p class="mb-0">Stock Bajo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="filtroCategoria" class="form-label">Categoría</label>
+                            <select class="form-select" id="filtroCategoria">
+                                <option value="">Todas las categorías</option>
+                                <option value="medicamento">Medicamentos</option>
+                                <option value="alimento">Alimentos</option>
+                                <option value="accesorio">Accesorios</option>
+                                <option value="higiene">Higiene</option>
+                                <option value="suplemento">Suplementos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="filtroBusqueda" class="form-label">Buscar producto</label>
+                            <input type="text" class="form-control" id="filtroBusqueda" placeholder="Nombre o descripción...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filtroStock" class="form-label">Estado de Stock</label>
+                            <select class="form-select" id="filtroStock">
+                                <option value="">Todos</option>
+                                <option value="disponible">Disponible</option>
+                                <option value="bajo">Stock Bajo (≤10)</option>
+                                <option value="agotado">Agotado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-primary w-100" onclick="aplicarFiltros()">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" id="productosContainer">
+                {% for producto in productos %}
+                {% if producto.disponible and producto.stock > 0 %}
+                <div class="col-lg-4 col-md-6 mb-4 producto-card" 
+                     data-categoria="{{ producto.categoria|lower }}" 
+                     data-nombre="{{ producto.nombre|lower }}" 
+                     data-descripcion="{{ producto.descripcion|lower if producto.descripcion else '' }}"
+                     data-stock="{{ producto.stock }}"
+                     data-precio="{{ producto.precio }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="card-title mb-0">{{ producto.nombre }}</h6>
+                                <span class="badge bg-{% if producto.categoria == 'medicamento' %}success{% elif producto.categoria == 'alimento' %}primary{% elif producto.categoria == 'higiene' %}warning{% elif producto.categoria == 'suplemento' %}info{% else %}secondary{% endif %}">
+                                    {{ producto.categoria.title() }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text text-muted">{{ producto.descripcion or 'Sin descripción disponible' }}</p>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong class="text-success fs-5">Bs{{ "%.2f"|format(producto.precio) }}</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    {% if producto.stock <= 10 and producto.stock > 0 %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-exclamation-triangle"></i> Stock Bajo ({{ producto.stock }})
+                                        </span>
+                                    {% elif producto.stock > 10 %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Disponible ({{ producto.stock }})
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if current_user.is_authenticated %}
+                            <div class="d-grid">
+                                <a href="{{ url_for('ventas_farmacia', producto_id=producto.id) }}" class="btn btn-outline-success">
+                                    <i class="fas fa-shopping-cart"></i> Vender
+                                </a>
+                            </div>
+                            {% else %}
+                            <div class="text-center">
+                                <small class="text-muted">Inicia sesión para realizar compras</small>
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-3 pt-3 border-top">
+                                <small class="text-muted">
+                                    <div><strong>Código:</strong> PRD-{{ "%03d"|format(producto.id) }}</div>
+                                    {% if producto.categoria == 'medicamento' %}
+                                    <div><i class="fas fa-info-circle text-info"></i> Consulte con el veterinario</div>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if not productos or productos|selectattr('disponible')|selectattr('stock', '>', 0)|list|length == 0 %}
+            <div class="text-center py-5" id="noProductosMessage">
+                <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No hay productos disponibles</h4>
+                <p class="text-muted">Los productos aparecerán aquí cuando estén disponibles.</p>
+                {% if current_user.is_authenticated and current_user.rol in ['admin', 'veterinario'] %}
+                <a href="{{ url_for('inventario_farmacia') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Agregar Productos al Inventario
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="areaImpresion" style="display: none;">
+    <div class="print-header">
+        <h2>CATÁLOGO DE FARMACIA VETERINARIA</h2>
+        <p>Fecha: <span id="fechaImpresion"></span></p>
+        <hr>
+    </div>
+    <div id="contenidoImpresion"></div>
+</div>
+
+<style>
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #areaImpresion, #areaImpresion * {
+        visibility: visible;
+    }
+    #areaImpresion {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: block !important;
+    }
+    .print-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .print-producto {
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+    }
+    /* Hide specific elements for print */
+    .print-hide {
+        display: none !important;
+    }
+}
+
+</style>
+
+<script>
+function aplicarFiltros() {
+    const categoria = document.getElementById('filtroCategoria').value.toLowerCase();
+    const busqueda = document.getElementById('filtroBusqueda').value.toLowerCase();
+    const filtroStock = document.getElementById('filtroStock').value;
+    const productos = document.querySelectorAll('.producto-card');
+    
+    let productosVisibles = 0;
+    
+    productos.forEach(producto => {
+        const categoriaProducto = producto.dataset.categoria;
+        const nombreProducto = producto.dataset.nombre;
+        const descripcionProducto = producto.dataset.descripcion;
+        const stock = parseInt(producto.dataset.stock);
+        
+        let cumpleFiltros = true;
+        
+        // Filtro por categoría
+        if (categoria && categoriaProducto !== categoria) {
+            cumpleFiltros = false;
+        }
+        
+        // Filtro por búsqueda
+        if (busqueda && !nombreProducto.includes(busqueda) && !descripcionProducto.includes(busqueda)) {
+            cumpleFiltros = false;
+        }
+        
+        // Filter out items not available in the catalog (stock <= 0 or not disponible)
+        if (stock <= 0) {
+             cumpleFiltros = false; // Always hide out of stock from catalog view
+        }
+
+        // Filtro por stock (only for available items in catalog)
+        if (filtroStock) {
+            switch(filtroStock) {
+                case 'disponible':
+                    // This is the default state if stock > 0, no additional filtering needed here beyond the initial check
+                    break; 
+                case 'bajo':
+                    if (stock > 10 || stock <= 0) cumpleFiltros = false;
+                    break;
+                case 'agotado':
+                    // This case should ideally not be reachable if stock <= 0 are already hidden
+                    // but keeping for robustness if logic changes.
+                    if (stock > 0) cumpleFiltros = false;
+                    break;
+            }
+        }
+        
+        if (cumpleFiltros) {
+            producto.style.display = 'block';
+            productosVisibles++;
+        } else {
+            producto.style.display = 'none';
+        }
+    });
+    
+    // Mostrar mensaje si no hay productos visibles después del filtro
+    const noProductosMessage = document.getElementById('noProductosMessage');
+    if (noProductosMessage) {
+        if (productosVisibles === 0) {
+            noProductosMessage.style.display = 'block';
+            noProductosMessage.querySelector('h4').textContent = 'No se encontraron productos';
+            noProductosMessage.querySelector('p').textContent = 'Intenta ajustar los filtros de búsqueda.';
+        } else {
+            noProductosMessage.style.display = 'none';
+        }
+    }
+    
+    // Actualizar contador
+    document.getElementById('totalProductos').textContent = productosVisibles;
+}
+
+function imprimirCatalogo() {
+    // Select only visible products after filtering for the printout
+    const productosVisibles = document.querySelectorAll('.producto-card[style="display: block;"], .producto-card:not([style*="display: none"])');
+    let contenido = '';
+    
+    productosVisibles.forEach(producto => {
+        const nombre = producto.querySelector('.card-title').textContent;
+        const categoria = producto.querySelector('.badge').textContent;
+        const precio = producto.dataset.precio;
+        const stock = producto.dataset.stock;
+        const descripcion = producto.querySelector('.card-text').textContent;
+        
+        contenido += `
+            <div class="print-producto">
+                <h4>${nombre}</h4>
+                <p><strong>Categoría:</strong> ${categoria}</p>
+                <p><strong>Precio:</strong> Bs${parseFloat(precio).toFixed(2)}</p>
+                <p><strong>Stock:</strong> ${stock} unidades</p>
+                <p><strong>Descripción:</strong> ${descripcion}</p>
+            </div>
+        `;
+    });
+    
+    document.getElementById('fechaImpresion').textContent = new Date().toLocaleDateString('es-BO', {year: 'numeric', month: 'long', day: 'numeric'});
+    document.getElementById('contenidoImpresion').innerHTML = contenido;
+    
+    window.print();
+}
+
+// Initial filter application on page load
+document.addEventListener('DOMContentLoaded', aplicarFiltros);
+
+// Event listeners para filtros
+document.getElementById('filtroBusqueda').addEventListener('input', aplicarFiltros);
+document.getElementById('filtroCategoria').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroStock').addEventListener('change', aplicarFiltros);
+</script>
+{% endblock %}

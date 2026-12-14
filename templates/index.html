@@ -1,0 +1,727 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<style>
+    /* Global Resets for full-page layout */
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%; /* Ensures the body takes full height */
+        overflow-x: hidden; /* Prevents horizontal scrollbar */
+    }
+
+    body {
+        display: flex; /* Use flexbox for body */
+        flex-direction: column; /* Stack content vertically */
+        min-height: 100vh; /* Ensure body is at least full viewport height */
+    }
+
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(135deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: var(--gradient-1);
+        min-height: 80vh; /* Or 100vh if you want it to fill the entire initial screen */
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        /* Modify this margin to remove the top/side negative margins if they are causing issues,
+           or to add a bottom margin for spacing. */
+        margin: 0; /* Removing the negative margins to see if it resolves the white space issue */
+        padding: 4rem 1.5rem; /* Add some top/bottom padding within the hero itself */
+        margin-bottom: 4rem; /* Add space below the hero section to separate it from the next */
+        flex-grow: 1; /* Allow hero section to grow if body is flex */
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="pawprint" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="25" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><ellipse cx="50" cy="60" rx="12" ry="18" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23pawprint)"/></svg>') center/cover;
+        opacity: 0.1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: white;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        margin-bottom: 1.5rem;
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 2rem;
+        animation: fadeInUp 1s ease-out 0.2s both;
+    }
+
+    /* Logo Styles */
+    .BioVet-logo {
+        width: 150px;
+        height: 150px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        animation: logoFloat 3s ease-in-out infinite;
+        position: relative;
+        overflow: hidden;
+        border: 3px solid rgba(255,255,255,0.2);
+    }
+
+    .BioVet-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        z-index: -1;
+    }
+
+    .BioVet-logo img {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        position: relative;
+        z-index: 2;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+
+    .BioVet-logo:hover img {
+        transform: scale(1.1);
+    }
+
+    /* Buttons */
+    .btn-hero {
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin: 0 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary-hero {
+        background: var(--gradient-2);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    }
+
+    .btn-outline-hero {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    /* Services Section */
+    .services-section {
+        padding: 5rem 0; /* This provides good vertical padding within the section */
+        background: rgb(255, 255, 255);
+        margin-bottom: 4rem; /* Add margin below this section */
+    }
+
+    .service-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: none;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2rem; /* Add space between service cards if they stack */
+    }
+
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-2);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .service-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .service-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2rem;
+    }
+
+    .service-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .service-description {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    /* Stats Section */
+    .stats-section {
+        background: var(--gradient-1);
+        padding: 4rem 0;
+        color: white;
+        margin-bottom: 4rem; /* Add margin below this section */
+    }
+
+    .stat-item {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    /* Why Choose Us Section */
+    .why-choose-section {
+        padding: 5rem 0;
+        background: var(--light-bg);
+        margin-bottom: 4rem; /* Add margin below this section */
+    }
+
+    .why-choose-card {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        margin-bottom: 2rem; /* Add space between cards if they stack */
+    }
+
+    .why-choose-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .why-choose-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Testimonials Section */
+    .testimonials-section {
+        padding: 5rem 0;
+        background: white;
+        margin-bottom: 4rem; /* Add margin below this section */
+    }
+
+    .testimonial-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        height: 100%;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem; /* Add space between cards if they stack */
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .stars {
+        color: #ffc107;
+        margin-bottom: 1rem;
+    }
+
+    /* Newsletter Section */
+    .newsletter-section {
+        background: var(--light-bg);
+        padding: 3rem 0;
+        border-radius: 15px;
+        margin: 2rem 0; /* Keep margin here, or adjust to fit new spacing */
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-15px);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+
+        .BioVet-logo {
+            width: 120px;
+            height: 120px;
+        }
+
+        .BioVet-logo img {
+            width: 80px;
+            height: 80px;
+        }
+    }
+
+    /* Responsive horizontal BioVet lockup */
+    .veterinary-logo {
+        width: 230px;
+        height: 64px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+        overflow: visible;
+    }
+    .veterinary-logo::before { display: none; }
+    .veterinary-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+    .BioVet-logo {
+        width: 270px;
+        height: 72px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+    .BioVet-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+</style>
+
+ <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <div class="BioVet-logo">
+                            <img src="{{ url_for('static', filename='img/logo-horizontal.svg') }}" alt="Logo BioVet" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display:none; width:100px; height:100px; background:linear-gradient(45deg, #ff6b9d, #4a90e2); border-radius:50%; align-items:center; justify-content:center; font-size:2.5rem; color:white; font-weight:900;">
+                                BioVet
+                            </div>
+                        </div>
+                        
+                        <h2 class="hero-title" style="font-size: 2.5rem; margin-top: 0;">Clínica Veterinaria</h2>
+                        <p class="hero-subtitle">
+                            🐾 En BioVet, tu mascota es nuestra familia. Brindamos atención veterinaria de excelencia 
+                            con tecnología de vanguardia y un equipo apasionado por el bienestar animal.
+                        </p>
+                        <div class="hero-buttons">
+                            <a href="#servicios" class="btn-hero btn-primary-hero">
+                                <i class="fas fa-calendar-plus me-2"></i>Reservar Cita
+                            </a>
+                            <a href="#contacto" class="btn-hero btn-outline-hero">
+                                <i class="fas fa-phone me-2"></i>Emergencias 24/7
+                            </a>
+                            {% if demo_login_enabled %}
+                            <a href="{{ url_for('demo_login') }}" class="btn-hero btn-outline-hero demo-access-button">
+                                <i class="fas fa-eye me-2"></i>Ver Demo en Vivo (Acceso Directo)
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="hero-visual">
+                        <img src="{{ url_for('static', filename='img/logo.svg') }}" 
+                             alt="Logo BioVet" 
+                             style="max-width: 400px; width: 100%; height: auto; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.2)); animation: logoFloat 3s ease-in-out infinite;"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div style="display:none; font-size: 20rem; color: rgba(255,255,255,0.1); animation: logoFloat 3s ease-in-out infinite;">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="1500">0</span>
+                        <div class="stat-label">Mascotas Atendidas</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="8">0</span>
+                        <div class="stat-label">Años de Experiencia</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="24">0</span>
+                        <div class="stat-label">Horas de Emergencia</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="98">0</span>
+                        <div class="stat-label">% Clientes Satisfechos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section" id="servicios">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-3" style="color: #333;">Nuestros Servicios</h2>
+                    <p class="lead text-muted">Ofrecemos atención integral para tu mascota con los más altos estándares de calidad</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <h4 class="service-title">Consultas Veterinarias</h4>
+                        <p class="service-description">
+                            Exámenes completos, diagnósticos precisos y tratamientos personalizados para cada mascota.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <h4 class="service-title">Vacunación</h4>
+                        <p class="service-description">
+                            Programas de vacunación completos para proteger a tu mascota de enfermedades.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <h4 class="service-title">Cirugía</h4>
+                        <p class="service-description">
+                            Procedimientos quirúrgicos con tecnología avanzada y cuidados post-operatorios especializados.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-x-ray"></i>
+                        </div>
+                        <h4 class="service-title">Radiología</h4>
+                        <p class="service-description">
+                            Diagnóstico por imágenes de última generación para detectar problemas internos.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <h4 class="service-title">Farmacia</h4>
+                        <p class="service-description">
+                            Medicamentos especializados y suplementos nutricionales para el bienestar de tu mascota.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-shower"></i>
+                        </div>
+                        <h4 class="service-title">Peluquería</h4>
+                        <p class="service-description">
+                            Servicios de grooming profesional para mantener a tu mascota limpia y hermosa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Por qué elegirnos -->
+<section class="why-choose-section">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">¿Por qué elegirnos?</h2>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="why-choose-card">
+                    <i class="fas fa-user-md why-choose-icon"></i>
+                    <h4>Equipo Profesional</h4>
+                    <p>Contamos con veterinarios altamente calificados y con amplia experiencia en el cuidado animal.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="why-choose-card">
+                    <i class="fas fa-medal why-choose-icon"></i>
+                    <h4>Atención de Calidad</h4>
+                    <p>Ofrecemos servicios de la más alta calidad para el bienestar de tu mascota con tecnología avanzada.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="why-choose-card">
+                    <i class="fas fa-clock why-choose-icon"></i>
+                    <h4>Disponibilidad 24/7</h4>
+                    <p>Servicio de emergencias disponible las 24 horas, todos los días del año para cuando más lo necesites.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonios -->
+<section class="testimonials-section">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">Testimonios</h2>
+                <p class="lead text-muted">Lo que dicen nuestros clientes sobre nosotros</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"El mejor servicio veterinario que he encontrado. Mi perro siempre se siente cómodo y el personal es muy amable y profesional."</p>
+                    <div class="mt-3">
+                        <p class="fw-bold mb-0">María Rodríguez</p>
+                        <small class="text-muted">Dueña de Max</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Excelente atención en urgencias. Llegamos a mitad de la noche con nuestra gata y la atendieron de inmediato. Estamos muy agradecidos."</p>
+                    <div class="mt-3">
+                        <p class="fw-bold mb-0">Carlos Martínez</p>
+                        <small class="text-muted">Dueño de Luna</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p>"Me encanta la farmacia veterinaria, siempre encuentro todo lo que necesito para mis mascotas a precios razonables."</p>
+                    <div class="mt-3">
+                        <p class="fw-bold mb-0">Laura Sánchez</p>
+                        <small class="text-muted">Dueña de Rocky y Minnie</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Boletín informativo -->
+<section class="newsletter-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h4>Mantente informado</h4>
+                        <p class="mb-lg-0">Suscríbete a nuestro boletín para recibir consejos y promociones para el cuidado de tu mascota.</p>
+                    </div>
+                    <div class="col-lg-4">
+                        <form>
+                            <div class="input-group">
+                                <input type="email" class="form-control" placeholder="Tu correo electrónico">
+                                <button class="btn btn-primary" type="button">Suscribirse</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Counter Animation
+    function animateCounters() {
+        const counters = document.querySelectorAll('[data-count]');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-count'));
+            const increment = target / 100;
+            let current = 0;
+            
+            const updateCounter = () => {
+                if (current < target) {
+                    current += increment;
+                    counter.textContent = Math.ceil(current);
+                    setTimeout(updateCounter, 20);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            
+            updateCounter();
+        });
+    }
+
+    // Smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Initialize animations when page loads
+    window.addEventListener('load', () => {
+        setTimeout(animateCounters, 1000);
+    });
+
+    // Add hover effects to service cards
+    document.querySelectorAll('.service-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios registrados{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Usuarios registrados</h1>
+            <p class="text-muted mb-0">{{ usuarios|length }} usuario(s) en el sistema</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Volver al panel
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus me-1"></i> Registrar usuario
+            </a>
+        </div>
+    </div>
+
+    {% if usuarios %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Correo electrónico</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Fecha de registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.id }}</td>
+                        <td>{{ usuario.nombre }} {{ usuario.apellido }}</td>
+                        <td>{{ usuario.email }}</td>
+                        <td>
+                            <span class="badge {% if usuario.rol == 'admin' %}text-bg-danger{% elif usuario.rol == 'veterinario' %}text-bg-success{% else %}text-bg-primary{% endif %}">
+                                {{ usuario.rol|capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ usuario.fecha_registro.strftime('%d/%m/%Y') if usuario.fecha_registro else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="status">Todavía no hay usuarios registrados.</div>
+    {% endif %}
+</div>
+{% endblock %}

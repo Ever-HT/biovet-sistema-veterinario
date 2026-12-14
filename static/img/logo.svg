@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" role="img" aria-labelledby="title description">
+  <title id="title">BioVet — Clínica Veterinaria</title>
+  <desc id="description">Cruz veterinaria con las siluetas estilizadas de un perro y un gato.</desc>
+  <circle cx="240" cy="205" r="174" fill="#FFFFFF" stroke="#F59E0B" stroke-width="10"/>
+  <path d="M221 57h38v44h44v38h-44v44h-38v-44h-44v-38h44z" fill="#1E3A8A"/>
+  <path d="M88 190c-10-19-10-39 1-56 14 2 27 13 36 30 17-12 36-18 57-18 26 0 48 9 63 27 13 16 18 36 14 56-4 25-19 44-42 56-16 9-34 13-55 13-28 0-51-9-67-27-16-18-21-47-7-81z" fill="#1E3A8A"/>
+  <path d="M392 190c10-19 10-39-1-56-14 2-27 13-36 30-17-12-36-18-57-18-26 0-48 9-63 27-13 16-18 36-14 56 4 25 19 44 42 56 16 9 34 13 55 13 28 0 51-9 67-27 16-18 21-47 7-81z" fill="#0D9488"/>
+  <path d="M101 145c13 12 23 28 28 45m-40 15c8 5 17 6 26 3m-26 23c11 7 23 9 35 5m-17-29c7-7 16-7 23 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+  <path d="M379 145c-13 12-23 28-28 45m40 15c-8 5-17 6-26 3m26 23c-11 7-23 9-35 5m17-29c-7-7-16-7-23 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+  <circle cx="166" cy="205" r="5" fill="#FFFFFF"/>
+  <circle cx="314" cy="205" r="5" fill="#FFFFFF"/>
+  <text x="240" y="447" text-anchor="middle" font-family="Inter, Montserrat, Arial, sans-serif" font-size="76" font-weight="750" letter-spacing="-3" fill="#1E3A8A">Bio<tspan fill="#0D9488">Vet</tspan></text>
+  <text x="240" y="488" text-anchor="middle" font-family="Inter, Montserrat, Arial, sans-serif" font-size="20" font-weight="650" letter-spacing="3.2" fill="#1E3A8A">CLÍNICA VETERINARIA</text>
+</svg>

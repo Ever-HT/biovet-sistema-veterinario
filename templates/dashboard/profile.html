@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4>Mi Cuenta</h4>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('profile') }}" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-user-circle"></i> Perfil
+                    </a>
+                    {% if current_user.rol == 'cliente' %}
+                    <a href="{{ url_for('lista_pacientes') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-paw"></i> Mis Mascotas
+                    </a>
+                    <a href="{{ url_for('lista_citas') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-calendar-alt"></i> Mis Citas
+                    </a>
+                    <a href="{{ url_for('lista_facturas') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-file-invoice-dollar"></i> Mis Facturas
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="list-group-item list-group-item-action text-danger">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card mb-4"> {# Added mb-4 here to create space below this card #}
+                <div class="card-header bg-primary text-white">
+                    <h4>Información Personal</h4>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <form method="post" action="{{ url_for('profile') }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="nombre"><i class="fas fa-user"></i> Nombre</label>
+                                    <input type="text" class="form-control" id="nombre" name="nombre" value="{{ user.nombre }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="apellido"><i class="fas fa-user"></i> Apellido</label>
+                                    <input type="text" class="form-control" id="apellido" name="apellido" value="{{ user.apellido }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> Correo Electrónico</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" readonly>
+                            <small class="form-text text-muted">El correo electrónico no se puede modificar.</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="new_password"><i class="fas fa-lock"></i> Nueva Contraseña</label>
+                                    <input type="password" class="form-control" id="new_password" name="new_password">
+                                    <small class="form-text text-muted">Dejar en blanco para mantener la actual.</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="confirm_password"><i class="fas fa-lock"></i> Confirmar Contraseña</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="current_password"><i class="fas fa-key"></i> Contraseña Actual</label>
+                            <input type="password" class="form-control" id="current_password" name="current_password">
+                            <small class="form-text text-muted">Necesaria para confirmar los cambios.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {% if current_user.rol == 'cliente' %}
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4>Información de Contacto</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('profile') }}">
+                        <input type="hidden" name="form_type" value="contact_info">
+                        
+                        <div class="form-group">
+                            <label for="telefono"><i class="fas fa-phone"></i> Teléfono</label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" value="{{ user.telefono or '' }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="direccion"><i class="fas fa-map-marker-alt"></i> Dirección</label>
+                            <textarea class="form-control" id="direccion" name="direccion" rows="2">{{ user.direccion or '' }}</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="preferencias"><i class="fas fa-bell"></i> Preferencias de Notificación</label>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="notif_email" name="notif_email" {% if user.notif_email %}checked{% endif %}>
+                                <label class="custom-control-label" for="notif_email">Notificaciones por correo electrónico</label>
+                            </div>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="notif_sms" name="notif_sms" {% if user.notif_sms %}checked{% endif %}>
+                                <label class="custom-control-label" for="notif_sms">Notificaciones por SMS</label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-save"></i> Actualizar Información de Contacto
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

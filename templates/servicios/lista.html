@@ -1,0 +1,577 @@
+{% extends "base.html" %}
+
+{% block title %}Nuestros Servicios - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Encabezado -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Nuestros Servicios</h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Ofrecemos atención veterinaria integral con los más altos estándares de calidad 
+            y tecnología de vanguardia para el cuidado de tu mascota.
+        </p>
+    </div>
+
+    <!-- Grid de Servicios -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        
+        <!-- Consulta General -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/consulta.jpg" alt="Consulta General" class="servicio-img">
+                    <div class="servicio-price">
+                        Bs.35.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Consulta General</h3>
+                    <p class="servicio-description">Evaluación básica de salud y diagnóstico completo de tu mascota.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 30 minutos
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/consulta" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vacunación -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/vacunacion.jpg" alt="Vacunación" class="servicio-img">
+                    <div class="servicio-price servicio-price-green">
+                        Bs.25.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Vacunación</h3>
+                    <p class="servicio-description">Administración de vacunas según el plan de salud personalizado.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 15 minutos
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/vacunacion" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cirugía -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/cirugia.jpg" alt="Cirugía" class="servicio-img">
+                    <div class="servicio-price servicio-price-red">
+                        Bs.200.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Cirugía</h3>
+                    <p class="servicio-description">Procedimientos quirúrgicos programados con equipos de última generación.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 2 horas
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/cirugia" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análisis de Laboratorio -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/laboratorio.jpg" alt="Laboratorio" class="servicio-img">
+                    <div class="servicio-price servicio-price-purple">
+                        Bs.45.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Análisis de Laboratorio</h3>
+                    <p class="servicio-description">Pruebas diagnósticas completas para detectar enfermedades temprano.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 20 minutos
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/laboratorio" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peluquería -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/peluqueria.jpg" alt="Peluquería" class="servicio-img">
+                    <div class="servicio-price servicio-price-pink">
+                        Bs.40.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Peluquería</h3>
+                    <p class="servicio-description">Baño, corte y cuidado estético profesional para tu mascota.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 60 minutos
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/peluqueria" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Odontología -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/odontologia.jpg" alt="Odontología" class="servicio-img">
+                    <div class="servicio-price servicio-price-teal">
+                        Bs.80.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Odontología</h3>
+                    <p class="servicio-description">Limpieza dental y tratamientos odontológicos especializados.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 45 minutos
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/odontologia" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospitalización -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/hospitalizacion.jpg" alt="Hospitalización" class="servicio-img">
+                    <div class="servicio-price servicio-price-indigo">
+                        Bs.100.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Hospitalización</h3>
+                    <p class="servicio-description">Cuidado intensivo y monitoreo las 24 horas del día.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 24 horas
+                        </span>
+                        <span class="servicio-status">
+                            <i class="fas fa-check-circle mr-1"></i> Disponible
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-primary">
+                            Agendar Cita
+                        </a>
+                        <a href="/servicios/hospitalizacion" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergencias -->
+        <div class="servicio-card">
+            <div class="servicio-content">
+                <div class="servicio-image-container">
+                    <img src="/static/img/emergencias.jpg" alt="Emergencias" class="servicio-img">
+                    <div class="servicio-price servicio-price-red-dark">
+                        Bs.70.00
+                    </div>
+                </div>
+                <div class="servicio-info">
+                    <h3 class="servicio-title">Emergencias</h3>
+                    <p class="servicio-description">Atención inmediata para casos urgentes las 24 horas.</p>
+                    <div class="servicio-details">
+                        <span class="servicio-time">
+                            <i class="fas fa-clock mr-1"></i> 45 minutos
+                        </span>
+                        <span class="servicio-status servicio-urgent">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> Urgente
+                        </span>
+                    </div>
+                    <div class="servicio-buttons">
+                        <a href="/citas/nueva" class="btn-emergency">
+                            Emergencia
+                        </a>
+                        <a href="/servicios/emergencias" class="btn-secondary">
+                            Ver Más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sección de Información Adicional -->
+    <div class="mt-16 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">¿Necesitas ayuda para elegir?</h2>
+                <p class="text-gray-600 mb-6">
+                    Nuestro equipo de profesionales está disponible para asesorarte sobre el mejor 
+                    servicio para tu mascota. Contáctanos y te ayudamos a elegir la atención más adecuada.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="/citas/nueva" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg text-center transition-colors duration-200">
+                        <i class="fas fa-calendar-plus mr-2"></i>
+                        Agendar Consulta
+                    </a>
+                    <a href="tel:+591-123-456-789" class="bg-white hover:bg-gray-50 text-blue-600 px-6 py-3 rounded-lg text-center border border-blue-300 transition-colors duration-200">
+                        <i class="fas fa-phone mr-2"></i>
+                        Llamar Ahora
+                    </a>
+                </div>
+            </div>
+            <div class="text-center">
+                <img src="/static/img/veterinario-equipo.jpg" alt="Equipo Veterinario" class="servicio-img">
+            </div>
+        </div>
+    </div>
+
+    <!-- Características de Nuestros Servicios -->
+    <div class="mt-16">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">¿Por qué elegir nuestros servicios?</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-md text-2xl text-blue-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Profesionales Certificados</h3>
+                <p class="text-gray-600">Veterinarios con años de experiencia y certificaciones internacionales.</p>
+            </div>
+            <div class="text-center">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-microscope text-2xl text-green-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Tecnología Avanzada</h3>
+                <p class="text-gray-600">Equipos de última generación para diagnósticos precisos y tratamientos efectivos.</p>
+            </div>
+            <div class="text-center">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-heart text-2xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Atención Personalizada</h3>
+                <p class="text-gray-600">Cuidado individualizado adaptado a las necesidades específicas de cada mascota.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos mejorados para las tarjetas de servicios */
+.servicio-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+    position: relative;
+    height: 420px;
+}
+
+.servicio-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.servicio-content {
+    background: white;
+    height: 100%;
+    border-radius: 20px;
+    margin: 2px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.servicio-image-container {
+    position: relative;
+    background: linear-gradient(45deg, #f0f8ff, #e6f3ff);
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.servicio-img {
+    height: 140px;
+    width: 140px;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+
+.servicio-card:hover .servicio-img {
+    transform: scale(1.1);
+}
+
+.servicio-price {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+}
+
+.servicio-price-green {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    box-shadow: 0 4px 12px rgba(56, 239, 125, 0.3);
+}
+
+.servicio-price-red {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+}
+
+.servicio-price-purple {
+    background: linear-gradient(135deg, #4facfe, #c471ed);
+    box-shadow: 0 4px 12px rgba(196, 113, 237, 0.3);
+}
+
+.servicio-price-pink {
+    background: linear-gradient(135deg, #ff9a9e, #fecfef);
+    box-shadow: 0 4px 12px rgba(254, 207, 239, 0.3);
+}
+
+.servicio-price-teal {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    box-shadow: 0 4px 12px rgba(118, 75, 162, 0.3);
+}
+
+.servicio-price-indigo {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.servicio-price-red-dark {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    box-shadow: 0 4px 12px rgba(238, 90, 36, 0.3);
+}
+
+.servicio-info {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.servicio-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.servicio-description {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    flex: 1;
+}
+
+.servicio-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 12px;
+}
+
+.servicio-time {
+    color: #4299e1;
+    font-weight: 500;
+}
+
+.servicio-status {
+    color: #48bb78;
+    font-weight: 500;
+}
+
+.servicio-urgent {
+    color: #e53e3e;
+}
+
+.servicio-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+    text-align: center;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+}
+
+.btn-emergency {
+    flex: 1;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    text-align: center;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(238, 90, 36, 0.3);
+}
+
+.btn-emergency:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(238, 90, 36, 0.4);
+}
+
+.btn-secondary {
+    background: #f7fafc;
+    color: #4a5568;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.btn-secondary:hover {
+    background: #edf2f7;
+    transform: translateY(-2px);
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.grid > div:nth-child(1) { animation-delay: 0.1s; }
+.grid > div:nth-child(2) { animation-delay: 0.2s; }
+.grid > div:nth-child(3) { animation-delay: 0.3s; }
+.grid > div:nth-child(4) { animation-delay: 0.4s; }
+.grid > div:nth-child(5) { animation-delay: 0.5s; }
+.grid > div:nth-child(6) { animation-delay: 0.6s; }
+.grid > div:nth-child(7) { animation-delay: 0.7s; }
+.grid > div:nth-child(8) { animation-delay: 0.8s; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .servicio-card {
+        height: auto;
+        min-height: 380px;
+    }
+    
+    .servicio-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-primary, .btn-emergency, .btn-secondary {
+        flex: none;
+    }
+}
+</style>
+{% endblock %}

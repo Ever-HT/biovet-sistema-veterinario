@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta General - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12 max-w-6xl">
+
+    <!-- Sección principal con imagen circular -->
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-10 mb-16">
+        <div class="lg:w-2/3">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-cyan-600 mb-6">Consulta General</h1>
+            <p class="text-lg text-gray-800 mb-4">
+                El <strong>veterinario general</strong> es quien evalúa de forma integral la salud de tu mascota. Este tipo de consulta permite detectar a tiempo cualquier anomalía o condición médica.
+            </p>
+            <p class="text-lg text-gray-800 mb-4">
+                Se revisan aspectos como la <strong>nutrición</strong>, <strong>peso</strong>, <strong>comportamiento</strong> y se realiza un <strong>examen físico completo</strong> para mantener el bienestar general del animal.
+            </p>
+        </div>
+        <div class="lg:w-1/3 flex justify-center">
+            <img src="/static/img/consulta_general.jpg" alt="Consulta general veterinaria" class="rounded-full w-72 h-72 object-cover shadow-md border-4 border-cyan-300">
+        </div>
+    </div>
+
+    <!-- Botón de cita -->
+    <div class="flex justify-center mb-16">
+        <a href="/citas/nueva" class="bg-blue-900 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition">
+            PIDE CITA
+        </a>
+    </div>
+
+    <!-- Sección secundaria -->
+    <div>
+        <h2 class="text-3xl font-extrabold text-cyan-600 mb-6 text-center">Servicio de consulta veterinaria general</h2>
+
+        <h3 class="text-2xl font-bold text-cyan-600 mb-4">Especialistas en el cuidado preventivo y diagnóstico</h3>
+        <p class="text-lg text-gray-800 mb-4">
+            Gracias al seguimiento regular, la <strong>esperanza y calidad de vida de las mascotas</strong> ha mejorado significativamente. Las consultas permiten <strong>detectar enfermedades</strong> en etapas tempranas.
+        </p>
+
+        <p class="text-lg text-gray-800 mb-4">
+            Cada vez son más frecuentes los <strong>chequeos de rutina</strong>, no solo para tratar síntomas, sino para prevenir afecciones antes de que se agraven. Estos servicios incluyen recomendaciones nutricionales, vacunación y asesoría personalizada.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

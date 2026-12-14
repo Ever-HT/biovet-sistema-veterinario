@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Registro - Historial Clínico de {{ paciente.nombre }} - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-medical"></i>
+                        Nuevo Registro - Historial Clínico
+                    </h4>
+                    <small>Paciente: {{ paciente.nombre }}</small>
+                </div>
+
+                <div class="card-body">
+                    <!-- Información del Paciente -->
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Paciente:</strong> {{ paciente.nombre }}<br>
+                                <strong>Especie:</strong> {{ paciente.especie }}<br>
+                                <strong>Raza:</strong> {{ paciente.raza }}
+                            </div>
+                            <div class="col-md-6">
+                               
+                                <strong>Peso:</strong> {{ paciente.peso }} kg<br>
+                                <strong>Propietario:</strong> {{ paciente.propietario.nombre }} {{ paciente.propietario.apellido }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario -->
+                    <form method="POST">
+                        <!-- Vincular con Cita -->
+                        {% if citas %}
+                        <div class="form-group mb-3">
+                            <label for="cita_id" class="form-label">
+                                <i class="fas fa-calendar-check"></i>
+                                Vincular con Cita (Opcional)
+                            </label>
+                            <select class="form-control" id="cita_id" name="cita_id">
+                                <option value="">-- Seleccionar Cita --</option>
+                                {% for cita in citas %}
+                                <option value="{{ cita.id }}">
+                                    {{ cita.fecha_hora.strftime('%d/%m/%Y %H:%M') }} - 
+                                    {{ cita.motivo }}
+                                    {% if cita.servicio %}
+                                        ({{ cita.servicio.nombre }})
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+
+                        <!-- Diagnóstico -->
+                        <div class="form-group mb-3">
+                            <label for="diagnostico" class="form-label required">
+                                <i class="fas fa-stethoscope"></i>
+                                Diagnóstico
+                            </label>
+                            <textarea class="form-control" id="diagnostico" name="diagnostico" 
+                                      rows="4" required 
+                                      placeholder="Ingrese el diagnóstico del paciente..."></textarea>
+                        </div>
+
+                        <!-- Tratamiento -->
+                        <div class="form-group mb-3">
+                            <label for="tratamiento" class="form-label required">
+                                <i class="fas fa-pills"></i>
+                                Tratamiento
+                            </label>
+                            <textarea class="form-control" id="tratamiento" name="tratamiento" 
+                                      rows="4" required 
+                                      placeholder="Describa el tratamiento prescrito, medicamentos, dosis, frecuencia..."></textarea>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="form-group mb-4">
+                            <label for="observaciones" class="form-label">
+                                <i class="fas fa-clipboard-list"></i>
+                                Observaciones Adicionales
+                            </label>
+                            <textarea class="form-control" id="observaciones" name="observaciones" 
+                                      rows="3" 
+                                      placeholder="Observaciones adicionales, recomendaciones, seguimiento..."></textarea>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('historial_paciente', paciente_id=paciente.id) }}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i>
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Guardar Registro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.required::after {
+    content: " *";
+    color: red;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+    color: #0d47a1;
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-control:focus {
+    border-color: #2196f3;
+    box-shadow: 0 0 0 0.2rem rgba(33, 150, 243, 0.25);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-weight: 500;
+}
+
+.btn i {
+    margin-right: 8px;
+}
+
+.card-header {
+    border-bottom: 3px solid #1976d2;
+}
+</style>
+{% endblock %}

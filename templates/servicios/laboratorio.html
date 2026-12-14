@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}Laboratorio Clínico - Clínica Veterinaria{% endblock %}
+
+<style>
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: #4c81b6;
+        --gradient-1: linear-gradient(130deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(130deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(130deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: var(--light-bg);
+    }
+
+    /* Aquí podrías añadir estilos específicos para esta página si quieres */
+
+    /* Botón rojo personalizado para Solicitar Análisis */
+    button {
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    button.bg-red-600 {
+        background: #e53e3e;
+        color: white;
+        box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4);
+    }
+
+    button.bg-red-600:hover {
+        background: #c53030;
+        box-shadow: 0 8px 25px rgba(197, 48, 48, 0.6);
+        transform: translateY(-3px);
+    }
+
+    /* Textos, títulos y listas */
+    h1, h2, h3, h4 {
+        font-family: 'Poppins', sans-serif;
+        color: var(--primary-color);
+    }
+
+    /* Usa los colores definidos para el texto */
+    .text-blue-600 {
+        color: var(--primary-color);
+    }
+
+    .bg-blue-600 {
+        background: var(--primary-color);
+    }
+
+    .bg-blue-50 {
+        background: #ebf8ff;
+    }
+
+    .text-blue-800 {
+        color: #2c5282;
+    }
+
+    .text-blue-100 {
+        color: #bee3f8;
+    }
+
+    .text-gray-600 {
+        color: #718096;
+    }
+
+    .text-gray-700 {
+        color: #4a5568;
+    }
+
+    .bg-white {
+        background: white;
+    }
+
+    .rounded-lg {
+        border-radius: 0.75rem;
+    }
+
+    .shadow-lg {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .p-6 {
+        padding: 1.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-4 {
+        margin-bottom: 1rem;
+    }
+
+    .mb-6 {
+        margin-bottom: 1.5rem;
+    }
+
+    .mb-8 {
+        margin-bottom: 2rem;
+    }
+
+    .space-y-3 > * + * {
+        margin-top: 0.75rem;
+    }
+
+    .flex {
+        display: flex;
+    }
+
+    .items-center {
+        align-items: center;
+    }
+
+    .rounded {
+        border-radius: 0.375rem;
+    }
+
+    .border-l-4 {
+        border-left-width: 4px;
+    }
+
+    .border-blue-500 {
+        border-color: #4299e1;
+    }
+
+    .grid {
+        display: grid;
+    }
+
+    .md\:grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gap-6 {
+        gap: 1.5rem;
+    }
+
+    .gap-8 {
+        gap: 2rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+</style>
+
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: #4c81b6;
+        --gradient-1: linear-gradient(130deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(130deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(130deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: var(--light-bg);
+    }
+
+    /* Aquí podrías añadir estilos específicos para esta página si quieres */
+
+    /* Botón rojo personalizado para Solicitar Análisis */
+    button {
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    button.bg-red-600 {
+        background: #e53e3e;
+        color: white;
+        box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4);
+    }
+
+    button.bg-red-600:hover {
+        background: #c53030;
+        box-shadow: 0 8px 25px rgba(197, 48, 48, 0.6);
+        transform: translateY(-3px);
+    }
+
+    /* Textos, títulos y listas */
+    h1, h2, h3, h4 {
+        font-family: 'Poppins', sans-serif;
+        color: var(--primary-color);
+    }
+
+    /* Usa los colores definidos para el texto */
+    .text-blue-600 {
+        color: var(--primary-color);
+    }
+
+    .bg-blue-600 {
+        background: var(--primary-color);
+    }
+
+    .bg-blue-50 {
+        background: #ebf8ff;
+    }
+
+    .text-blue-800 {
+        color: #f2f4f6;
+    }
+
+    .text-blue-100 {
+        color: #bee3f8;
+    }
+
+    .text-gray-600 {
+        color: #718096;
+    }
+
+    .text-gray-700 {
+        color: #4a5568;
+    }
+
+    .bg-white {
+        background: white;
+    }
+
+    .rounded-lg {
+        border-radius: 0.75rem;
+    }
+
+    .shadow-lg {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .p-6 {
+        padding: 1.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-4 {
+        margin-bottom: 1rem;
+    }
+
+    .mb-6 {
+        margin-bottom: 1.5rem;
+    }
+
+    .mb-8 {
+        margin-bottom: 2rem;
+    }
+
+    .space-y-3 > * + * {
+        margin-top: 0.75rem;
+    }
+
+    .flex {
+        display: flex;
+    }
+
+    .items-center {
+        align-items: center;
+    }
+
+    .rounded {
+        border-radius: 0.375rem;
+    }
+
+    .border-l-4 {
+        border-left-width: 4px;
+    }
+
+    .border-blue-500 {
+        border-color: #4299e1;
+    }
+
+    .grid {
+        display: grid;
+    }
+
+    .md\:grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gap-6 {
+        gap: 1.5rem;
+    }
+
+    .gap-8 {
+        gap: 2rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+</style>
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-red-600 text-white p-6">
+                <h1 >🔬 Laboratorio Clínico</h1>
+                <p class="text-blue-100">Análisis precisos para diagnósticos certeros</p>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h2 class="text-2xl font-semibold mb-4 text-gray-800">Servicios de Laboratorio</h2>
+                        <ul class="space-y-3">
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Hemogramas completos
+                            </li>
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Química sanguínea
+                            </li>
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Análisis de orina
+                            </li>
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Coprocultivos
+                            </li>
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Pruebas hormonales
+                            </li>
+                            <li class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+                                Análisis microbiológicos
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4 text-blue-800">¿Por qué es importante?</h3>
+                        <p class="text-gray-700 mb-4">
+                            Los análisis de laboratorio son fundamentales para establecer diagnósticos precisos y monitorear la salud de tu mascota.
+                        </p>
+                        <div class="bg-white p-4 rounded border-l-4 border-blue-500">
+                            <p class="text-sm text-gray-600">
+                                <strong>Tiempo de resultados:</strong> 24-48 horas para la mayoría de análisis
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Preparación para Análisis</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-medium mb-2 text-blue-600">Análisis de Sangre</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Ayuno de 12 horas (solo agua)</li>
+                                <li>• Evitar ejercicio intenso antes</li>
+                                <li>• No administrar medicamentos</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2 text-blue-600">Análisis de Orina</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Muestra fresca (máximo 2 horas)</li>
+                                <li>• Recipiente estéril</li>
+                                <li>• Primera orina de la mañana</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button class="bg-red-600 text-white px-8 py-3 rounded-lg hover:bg-red-700 transition duration-300">
+                        Solicitar Análisis de Laboratorio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

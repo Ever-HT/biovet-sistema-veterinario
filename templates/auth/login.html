@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% block title %}Iniciar Sesión - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<style>
+    /* Variables de colores profesionales */
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: #f8fafc;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(135deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    /* Estilos personalizados para el login */
+    .login-container {
+        min-height: 100vh;
+        background: var(--gradient-1);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        position: relative;
+        overflow: hidden;
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    .login-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="pawprint" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="25" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><ellipse cx="50" cy="60" rx="12" ry="18" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23pawprint)"/></svg>') center/cover;
+        opacity: 0.1;
+    }
+    
+    .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .card-header-custom {
+        background: var(--gradient-1);
+        color: white;
+        padding: 2rem 1.5rem;
+        position: relative;
+        border-bottom: 3px solid var(--warning-color);
+    }
+    
+    .card-header-custom::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M20,20 Q50,5 80,20 Q95,50 80,80 Q50,95 20,80 Q5,50 20,20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .veterinary-logo {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        border: 4px solid var(--warning-color);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        animation: logoFloat 3s ease-in-out infinite;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .veterinary-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        z-index: -1;
+    }
+    
+    .veterinary-logo img {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+        position: relative;
+        z-index: 2;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+    
+    .veterinary-logo:hover img {
+        transform: scale(1.1);
+    }
+    
+    .veterinary-icon-fallback {
+        font-size: 2.5rem;
+        color: var(--success-color);
+    }
+    
+    @keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-15px);
+        }
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+        background: white;
+        transform: translateY(-2px);
+    }
+    
+    .input-group-text {
+        background: var(--gradient-3);
+        color: white;
+        border: none;
+        border-radius: 12px 0 0 12px;
+        padding: 12px 16px;
+    }
+    
+    .input-group .form-control {
+        border-left: none;
+        border-radius: 0 12px 12px 0;
+    }
+    
+    .btn-primary-custom {
+        background: var(--gradient-2);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    }
+    
+    .btn-primary-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 107, 157, 0.6);
+        background: var(--gradient-2);
+    }
+    
+    .btn-primary-custom::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-primary-custom:hover::before {
+        left: 100%;
+    }
+    
+    .alert-info-custom {
+        background: linear-gradient(135deg, var(--light-bg) 0%, #e0f2fe 50%, #fef3c7 100%);
+        border: 2px solid var(--warning-color);
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .credentials-card {
+        background: linear-gradient(135deg, #ffffff 0%, var(--light-bg) 100%);
+        border-radius: 12px;
+        padding: 1.2rem;
+        margin-bottom: 0.5rem;
+        border-left: 5px solid transparent;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .credentials-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-2);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .credentials-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .credentials-card.admin {
+        border-left-color: var(--accent-color);
+        background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+    }
+    
+    .credentials-card.vet {
+        border-left-color: var(--success-color);
+        background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+    }
+    
+    .credentials-card.client {
+        border-left-color: var(--primary-color);
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+    }
+    
+    .credentials-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    .text-primary-custom {
+        color: var(--primary-color) !important;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .text-primary-custom:hover {
+        color: var(--secondary-color) !important;
+        text-decoration: underline;
+        transform: translateX(5px);
+    }
+    
+    .paw-print {
+        position: absolute;
+        opacity: 0.15;
+        font-size: 2rem;
+        animation: pawFloat 6s ease-in-out infinite;
+    }
+    
+    .paw-1 { color: var(--accent-color); }
+    .paw-2 { color: var(--success-color); }
+    .paw-3 { color: var(--primary-color); }
+    .paw-4 { color: var(--secondary-color); }
+    
+    @keyframes pawFloat {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        25% { transform: rotate(5deg) scale(1.1); }
+        75% { transform: rotate(-5deg) scale(0.9); }
+    }
+    
+    .paw-1 { top: 10%; left: 5%; animation-delay: 0s; }
+    .paw-2 { top: 20%; right: 10%; animation-delay: 2s; }
+    .paw-3 { bottom: 30%; left: 8%; animation-delay: 4s; }
+    .paw-4 { bottom: 10%; right: 15%; animation-delay: 1s; }
+
+    /* Responsive horizontal BioVet lockup */
+    .veterinary-logo {
+        width: 230px;
+        height: 64px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+        overflow: visible;
+    }
+    .veterinary-logo::before { display: none; }
+    .veterinary-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+    .BioVet-logo {
+        width: 270px;
+        height: 72px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+    .BioVet-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+</style>
+
+<div class="login-container d-flex align-items-center">
+    <!-- Decorative paw prints -->
+    <i class="fas fa-paw paw-print paw-1"></i>
+    <i class="fas fa-paw paw-print paw-2"></i>
+    <i class="fas fa-paw paw-print paw-3"></i>
+    <i class="fas fa-paw paw-print paw-4"></i>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow login-card">
+                    <div class="card-header-custom text-center">
+                        <div class="veterinary-logo">
+                            <img src="{{ url_for('static', filename='img/logo-horizontal.svg') }}" alt="Logotipo de BioVet" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\'fas fa-user-md veterinary-icon-fallback\'></i>';">
+                        </div>
+                        <h4 class="mb-0">
+                            <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                        </h4>
+                        <p class="mb-0 mt-2 opacity-75">Clínica Veterinaria</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('login') }}">
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold">Correo Electrónico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" required autofocus>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-semibold">Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">Recordarme</label>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                                </button>
+                            </div>
+                        </form>
+                        {% if demo_login_enabled %}
+                        <a href="{{ url_for('demo_login') }}" class="btn btn-outline-primary w-100 mt-3">
+                            <i class="fas fa-eye me-2"></i>Ver Demo en Vivo (Acceso Directo)
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent py-3 text-center border-0">
+                        <p class="mb-0">¿No tienes una cuenta? 
+                            <a href="{{ url_for('register') }}" class="text-primary-custom">
+                                <i class="fas fa-user-plus me-1"></i>Regístrate
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

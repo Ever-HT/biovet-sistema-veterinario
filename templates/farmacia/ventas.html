@@ -1,0 +1,1018 @@
+{% extends "base.html" %}
+
+{% block title %}Venta de farmacia{% endblock %}
+
+{% block content %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark));
+            /* Estas variables --bs-primary y --bs-primary-dark no están definidas por defecto en Bootstrap,
+               por lo que podrías querer usar colores específicos de Bootstrap como bg-success, bg-info, etc.
+               o definir estas variables en tu CSS. Para este ejemplo, se usan las clases de Bootstrap directamente en el HTML. */
+        }
+        
+        .table-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .badge {
+            font-size: 0.8em;
+        }
+        
+        .modal-header {
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .d-print-block { display: block !important; }
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #dee2e6; }
+            /* Estilos específicos para la impresión */
+            #print-section {
+                margin: 20px;
+                padding: 20px;
+                border: 1px solid #ccc;
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+            }
+            #print-section h4 {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            #print-section table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+            }
+            #print-section th, #print-section td {
+                border: 1px solid #eee;
+                padding: 8px;
+                text-align: left;
+            }
+            #print-section .total {
+                text-align: right;
+                font-weight: bold;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+   
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                    <h2><i class="fas fa-cash-register text-success"></i> Ventas de Farmacia</h2>
+                    <div>
+                        <button class="btn btn-outline-primary me-2" onclick="mostrarCatalogo()">
+                            <i class="fas fa-store"></i> Catálogo
+                        </button>
+                        <button class="btn btn-success me-2" onclick="nuevaVenta()">
+                            <i class="fas fa-plus"></i> Nueva Venta
+                        </button>
+                        <button class="btn btn-info" onclick="printSalesList()">
+                            <i class="fas fa-print"></i> Imprimir Reporte
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4 no-print" id="sales-stats">
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white stats-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">Ventas Hoy</h6>
+                                        <h3 id="ventasHoy">0</h3>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-calendar-day fa-2x opacity-75"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white stats-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">Total Ventas</h6>
+                                        <h3 id="totalVentas">0</h3>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-shopping-cart fa-2x opacity-75"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white stats-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">Ingresos del Mes</h6>
+                                        <h3 id="ingresosMes">Bs 0.00</h3>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-dollar-sign fa-2x opacity-75"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white stats-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">Promedio Venta</h6>
+                                        <h3 id="promedioVenta">Bs 0.00</h3>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4 no-print">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="filtroFechaInicio" class="form-label">Fecha Inicio</label>
+                                <input type="date" class="form-control" id="filtroFechaInicio">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filtroFechaFin" class="form-label">Fecha Fin</label>
+                                <input type="date" class="form-control" id="filtroFechaFin">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filtroEstado" class="form-label">Estado</label>
+                                <select class="form-select" id="filtroEstado">
+                                    <option value="">Todos los estados</option>
+                                    <option value="completada">Completada</option>
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="cancelada">Cancelada</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="aplicarFiltros()">
+                                    <i class="fas fa-filter"></i> Aplicar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-list-alt"></i> Historial de Ventas</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fecha</th>
+                                        <th>Usuario</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th class="no-print" style="width: 1%;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaVentasBody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Total de ventas mostradas: <span id="totalVentasMostradas">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="saleDetailModal" tabindex="-1" aria-labelledby="saleDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="saleDetailModalLabel">
+                        <i class="fas fa-info-circle"></i> Detalle de Venta #<span id="modalSaleId"></span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Fecha:</strong> <span id="modalSaleDate"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Usuario:</strong> <span id="modalSaleUser"></span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Total:</strong> <span id="modalSaleTotal"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Estado:</strong> <span id="modalSaleStatus"></span>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>Productos/Servicios:</h6>
+                    <div id="modalSaleDetails" class="list-group">
+                        </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-info no-print" onclick="printSaleDetail()">
+                        <i class="fas fa-print"></i> Imprimir Detalle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="nuevaVentaModal" tabindex="-1" aria-labelledby="nuevaVentaModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="nuevaVentaModalLabel">
+                        <i class="fas fa-plus"></i> Nueva Venta
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="nuevaVentaForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="cliente_id" class="form-label">Seleccionar Cliente *</label>
+                                <select class="form-select" id="cliente_id" name="cliente_id" required>
+                                    <option value="">-- Seleccionar Cliente --</option>
+                                    </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fechaVenta" class="form-label">Fecha</label>
+                                <input type="datetime-local" class="form-control" id="fechaVenta" required>
+                            </div>
+                        </div>
+                        
+                        <h6>Productos/Servicios</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Producto/Servicio</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio Unit.</th>
+                                        <th>Subtotal</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ventaItems">
+                                    </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <button type="button" class="btn btn-outline-primary" onclick="agregarFila()">
+                                <i class="fas fa-plus"></i> Agregar Ítem
+                            </button>
+                            <div class="fs-5 fw-bold">
+                                Total: Bs <span id="totalVenta">0.00</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" onclick="guardarVenta()">
+                        <i class="fas fa-save"></i> Guardar Venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="catalogoModal" tabindex="-1" aria-labelledby="catalogoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="catalogoModalLabel">
+                        <i class="fas fa-store"></i> Catálogo de Productos y Servicios
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Aquí iría el contenido del catálogo, listando productos y servicios disponibles.</p>
+                    <ul>
+                        <li>Antibiótico Canino (Bs 25.50)</li>
+                        <li>Antiparasitario Felino (Bs 18.75)</li>
+                        <li>Alimento Premium Perros (Bs 45.00)</li>
+                        <li>Consulta General (Bs 35.00)</li>
+                        <li>Vacunación (Bs 25.00)</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-none d-print-block" id="print-section"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Datos simulados que normalmente vendrían de la API Flask
+        let ventasData = [
+            {
+                id: 1,
+                fecha: '2025-06-14 16:54:53.994702',
+                usuario_id: 1,
+                usuario: 'Admin Sistema', // En un sistema real, esto se obtendría del backend
+                total: 51.00,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antibiótico Canino', cantidad: 2, precio: 25.50 }
+                ]
+            },
+            {
+                id: 2,
+                fecha: '2025-06-14 17:00:19.340925',
+                usuario_id: 2, // Asumiendo un ID de cliente
+                usuario: 'Maria Lopez', // Este sería el nombre del cliente
+                total: 45.00,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Alimento Premium Perros', cantidad: 1, precio: 45.00 }
+                ]
+            },
+            {
+                id: 3,
+                fecha: '2025-06-14 18:41:32.705926',
+                usuario_id: 1,
+                usuario: 'Admin Sistema',
+                total: 18.75,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antiparasitario Felino', cantidad: 1, precio: 18.75 }
+                ]
+            },
+            {
+                id: 4,
+                fecha: '2025-06-14 18:41:43.868341',
+                usuario_id: 3, // Asumiendo un ID de cliente
+                usuario: 'Carlos Ramirez', // Este sería el nombre del cliente
+                total: 127.50,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antibiótico Canino', cantidad: 5, precio: 25.50 }
+                ]
+            },
+            {
+                id: 5,
+                fecha: '2025-06-14 19:55:01.817213',
+                usuario_id: 1,
+                usuario: 'Admin Sistema',
+                total: 25.50,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antibiótico Canino', cantidad: 1, precio: 25.50 }
+                ]
+            },
+            {
+                id: 6,
+                fecha: '2025-06-14 20:03:34.441115',
+                usuario_id: 2,
+                usuario: 'Maria Lopez',
+                total: 25.50,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antibiótico Canino', cantidad: 1, precio: 25.50 }
+                ]
+            },
+            {
+                id: 7,
+                fecha: '2025-06-14 20:18:22.991240',
+                usuario_id: 3,
+                usuario: 'Carlos Ramirez',
+                total: 18.75,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antiparasitario Felino', cantidad: 1, precio: 18.75 }
+                ]
+            },
+            {
+                id: 8,
+                fecha: '2025-06-14 20:18:33.666995',
+                usuario_id: 1,
+                usuario: 'Admin Sistema',
+                total: 18.75,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antiparasitario Felino', cantidad: 1, precio: 18.75 }
+                ]
+            },
+            {
+                id: 9,
+                fecha: '2025-06-14 20:51:34.327272',
+                usuario_id: 2,
+                usuario: 'Maria Lopez',
+                total: 25.50,
+                estado: 'completada',
+                detalles: [
+                    { tipo: 'producto', nombre: 'Antibiótico Canino', cantidad: 1, precio: 25.50 }
+                ]
+            }
+        ];
+
+        // Datos simulados de productos/servicios para la nueva venta
+        const productosServicios = [
+            { id: 'prod_1', nombre: 'Antibiótico Canino', precio: 25.50, tipo: 'producto' },
+            { id: 'prod_2', nombre: 'Antiparasitario Felino', precio: 18.75, tipo: 'producto' },
+            { id: 'prod_3', nombre: 'Alimento Premium Perros', precio: 45.00, tipo: 'producto' },
+            { id: 'serv_1', nombre: 'Consulta General', precio: 35.00, tipo: 'servicio' },
+            { id: 'serv_2', nombre: 'Vacunación', precio: 25.00, tipo: 'servicio' },
+            { id: 'prod_4', nombre: 'Champú Dermatológico', precio: 15.00, tipo: 'producto' },
+            { id: 'serv_3', nombre: 'Corte de Uñas', precio: 10.00, tipo: 'servicio' }
+        ];
+
+        // NUEVA SECCIÓN: CLIENTES HARDCODEADOS
+        // ESTA ES LA ÚNICA FORMA DE NO MODIFICAR APP.PY Y TENER CLIENTES EN EL FRONTEND
+        // Si tus clientes cambian, DEBES ACTUALIZAR ESTA LISTA MANUALMENTE.
+        let clientesCargados = [
+            { id: 1, nombre: 'Admin', apellido: 'Sistema', email: 'admin@sistema.com' },
+            { id: 2, nombre: 'Maria', apellido: 'Lopez', email: 'maria.lopez@example.com' },
+            { id: 3, nombre: 'Carlos', apellido: 'Ramirez', email: 'carlos.ramirez@example.com' },
+            { id: 4, nombre: 'Ana', apellido: 'Gomez', email: 'ana.gomez@example.com' }
+        ]; 
+
+        // Funciones auxiliares
+        function getTodayDateString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function getMonthStartDateString() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
+        }
+
+        function formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            return date.toLocaleString('es-BO', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatCurrency(amount) {
+            return `Bs ${amount.toFixed(2)}`;
+        }
+
+        // Renderizar tabla de ventas
+        function renderSalesTable(ventas) {
+            const tbody = document.getElementById('tablaVentasBody');
+            tbody.innerHTML = '';
+
+            ventas.forEach(venta => {
+                const row = document.createElement('tr');
+                
+                let badgeClass = '';
+                let estadoText = '';
+                switch(venta.estado) {
+                    case 'completada':
+                        badgeClass = 'bg-success';
+                        estadoText = 'Completada';
+                        break;
+                    case 'pendiente':
+                        badgeClass = 'bg-warning text-dark';
+                        estadoText = 'Pendiente';
+                        break;
+                    case 'cancelada':
+                        badgeClass = 'bg-danger';
+                        estadoText = 'Cancelada';
+                        break;
+                }
+
+                row.innerHTML = `
+                    <td>${venta.id}</td>
+                    <td>${formatDateTime(venta.fecha)}</td>
+                    <td>${venta.usuario}</td>
+                    <td>${formatCurrency(venta.total)}</td>
+                    <td><span class="badge ${badgeClass}">${estadoText}</span></td>
+                    <td class="no-print">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-outline-info" onclick="verDetalleVenta(${venta.id})" title="Ver Detalle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="cambiarEstadoVenta(${venta.id}, 'pendiente')" title="Marcar como Pendiente">
+                                <i class="fas fa-hourglass-half"></i>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="cambiarEstadoVenta(${venta.id}, 'completada')" title="Marcar como Completada">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="cambiarEstadoVenta(${venta.id}, 'cancelada')" title="Cancelar Venta">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('totalVentasMostradas').textContent = ventas.length;
+        }
+
+        // Actualizar estadísticas
+        function updateSalesStats() {
+            const today = getTodayDateString();
+            const monthStart = getMonthStartDateString();
+
+            const ventasHoy = ventasData.filter(v => 
+                v.fecha.startsWith(today) && v.estado === 'completada'
+            ).length;
+
+            const totalVentas = ventasData.length;
+
+            const ingresosMes = ventasData
+                .filter(v => new Date(v.fecha).toISOString().split('T')[0] >= monthStart && v.estado === 'completada')
+                .reduce((sum, v) => sum + v.total, 0);
+
+            const ventasCompletadas = ventasData.filter(v => v.estado === 'completada');
+            const promedioVenta = ventasCompletadas.length > 0 ? 
+                ventasCompletadas.reduce((sum, v) => sum + v.total, 0) / ventasCompletadas.length : 0;
+
+            document.getElementById('ventasHoy').textContent = ventasHoy;
+            document.getElementById('totalVentas').textContent = totalVentas;
+            document.getElementById('ingresosMes').textContent = formatCurrency(ingresosMes);
+            document.getElementById('promedioVenta').textContent = formatCurrency(promedioVenta);
+        }
+
+        // Aplicar filtros
+        function aplicarFiltros() {
+            const fechaInicio = document.getElementById('filtroFechaInicio').value;
+            const fechaFin = document.getElementById('filtroFechaFin').value;
+            const estado = document.getElementById('filtroEstado').value;
+
+            let ventasFiltradas = ventasData.filter(venta => {
+                let matches = true;
+                const ventaFecha = venta.fecha.split(' ')[0]; // Solo la parte de la fecha
+
+                if (fechaInicio && ventaFecha < fechaInicio) {
+                    matches = false;
+                }
+                if (fechaFin && ventaFecha > fechaFin) { // Comparar solo la fecha, no la hora
+                    matches = false;
+                }
+                if (estado && venta.estado !== estado) {
+                    matches = false;
+                }
+
+                return matches;
+            });
+
+            renderSalesTable(ventasFiltradas);
+        }
+
+        // Ver detalle de venta
+        function verDetalleVenta(id) {
+            const venta = ventasData.find(v => v.id === id);
+            if (!venta) return;
+
+            document.getElementById('modalSaleId').textContent = venta.id;
+            document.getElementById('modalSaleDate').textContent = formatDateTime(venta.fecha);
+            document.getElementById('modalSaleUser').textContent = venta.usuario;
+            document.getElementById('modalSaleTotal').textContent = formatCurrency(venta.total);
+            document.getElementById('modalSaleStatus').textContent = venta.estado.charAt(0).toUpperCase() + venta.estado.slice(1);
+
+            const detailsContainer = document.getElementById('modalSaleDetails');
+            detailsContainer.innerHTML = '';
+
+            venta.detalles.forEach(detalle => {
+                const item = document.createElement('div');
+                item.className = 'list-group-item';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>${detalle.nombre}</strong>
+                            <br><small class="text-muted">Cantidad: ${detalle.cantidad}</small>
+                        </div>
+                        <div class="text-end">
+                            <div>${formatCurrency(detalle.precio)}</div>
+                            <small class="text-muted">Subtotal: ${formatCurrency(detalle.precio * detalle.cantidad)}</small>
+                        </div>
+                    </div>
+                `;
+                detailsContainer.appendChild(item);
+            });
+
+            new bootstrap.Modal(document.getElementById('saleDetailModal')).show();
+        }
+
+        // Cambiar estado de venta
+        function cambiarEstadoVenta(id, nuevoEstado) {
+            const ventaIndex = ventasData.findIndex(v => v.id === id);
+            if (ventaIndex === -1) return;
+
+            const venta = ventasData[ventaIndex];
+            if (venta.estado === nuevoEstado) {
+                alert(`La venta ${id} ya está en estado '${nuevoEstado}'.`);
+                return;
+            }
+
+            if (confirm(`¿Cambiar el estado de la venta ${id} a '${nuevoEstado}'?`)) {
+                ventasData[ventaIndex].estado = nuevoEstado;
+                renderSalesTable(ventasData);
+                updateSalesStats();
+                // No llamamos generatePrintContent aquí porque la impresión es manual con el botón.
+            }
+        }
+
+        // Inicializar modal de nueva venta y agregar primera fila
+        function nuevaVenta() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('fechaVenta').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            // Limpiar la tabla de ítems y agregar una fila inicial
+            document.getElementById('ventaItems').innerHTML = '';
+            agregarFila(); 
+            calcularTotal(); // Asegurar que el total esté en 0.00 al inicio
+            
+            // Cargar clientes en el select (se cargarán desde la lista hardcodeada)
+            cargarClientesHardcodeados(); 
+
+            new bootstrap.Modal(document.getElementById('nuevaVentaModal')).show();
+        }
+
+        // Agregar fila a nueva venta
+        function agregarFila() {
+            const tbody = document.getElementById('ventaItems');
+            const newRow = document.createElement('tr');
+            
+            let optionsHtml = '<option value="">Seleccionar...</option>';
+            productosServicios.forEach(item => {
+                optionsHtml += `<option value="${item.id}" data-precio="${item.precio}">${item.nombre} - Bs ${item.precio.toFixed(2)}</option>`;
+            });
+
+            newRow.innerHTML = `
+                <td>
+                    <select class="form-select producto-select" required>
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td><input type="number" class="form-control cantidad-input" min="1" value="1" required></td>
+                <td><input type="number" class="form-control precio-input" step="0.01" readonly></td>
+                <td><input type="number" class="form-control subtotal-input" step="0.01" readonly></td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            
+            tbody.appendChild(newRow);
+            setupRowEvents(newRow); // Configurar eventos para la nueva fila
+            calcularTotal(); // Recalcular el total al agregar una fila
+        }
+
+        // Eliminar fila de nueva venta
+        function eliminarFila(button) {
+            const row = button.closest('tr');
+            row.remove();
+            calcularTotal(); // Recalcular el total al eliminar una fila
+        }
+
+        // Configurar eventos para una fila (cuando se selecciona producto o cambia cantidad)
+        function setupRowEvents(row) {
+            const productSelect = row.querySelector('.producto-select');
+            const quantityInput = row.querySelector('.cantidad-input');
+            const priceInput = row.querySelector('.precio-input');
+            const subtotalInput = row.querySelector('.subtotal-input');
+
+            productSelect.addEventListener('change', () => {
+                const selectedOption = productSelect.options[productSelect.selectedIndex];
+                const price = parseFloat(selectedOption.dataset.precio) || 0;
+                priceInput.value = price.toFixed(2);
+                updateSubtotal(row);
+            });
+
+            quantityInput.addEventListener('input', () => {
+                updateSubtotal(row);
+            });
+
+            // Inicializar precio y subtotal si ya hay un producto seleccionado (ej. en la primera fila clonada)
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            const initialPrice = parseFloat(selectedOption.dataset.precio) || 0;
+            priceInput.value = initialPrice.toFixed(2);
+            updateSubtotal(row);
+        }
+
+        // Actualizar subtotal de una fila
+        function updateSubtotal(row) {
+            const quantity = parseFloat(row.querySelector('.cantidad-input').value) || 0;
+            const price = parseFloat(row.querySelector('.precio-input').value) || 0;
+            const subtotal = quantity * price;
+            row.querySelector('.subtotal-input').value = subtotal.toFixed(2);
+            calcularTotal();
+        }
+
+        // Calcular el total de la venta
+        function calcularTotal() {
+            let total = 0;
+            document.querySelectorAll('#ventaItems tr').forEach(row => {
+                const subtotal = parseFloat(row.querySelector('.subtotal-input').value) || 0;
+                total += subtotal;
+            });
+            document.getElementById('totalVenta').textContent = total.toFixed(2);
+        }
+
+        // Guardar nueva venta
+        function guardarVenta() {
+            const clienteId = document.getElementById('cliente_id').value; 
+            const fechaVenta = document.getElementById('fechaVenta').value;
+            const totalVenta = parseFloat(document.getElementById('totalVenta').textContent);
+            const items = [];
+            let isValid = true;
+
+            if (!clienteId || !fechaVenta) {
+                alert('Por favor, complete todos los campos obligatorios (Cliente, Fecha).');
+                return;
+            }
+
+            document.querySelectorAll('#ventaItems tr').forEach(row => {
+                const productSelect = row.querySelector('.producto-select');
+                const selectedOption = productSelect.options[productSelect.selectedIndex];
+                const productId = selectedOption ? selectedOption.value : '';
+                const productName = selectedOption ? selectedOption.textContent.split(' - Bs')[0].trim() : '';
+                const quantity = parseFloat(row.querySelector('.cantidad-input').value);
+                const price = parseFloat(row.querySelector('.precio-input').value);
+
+                if (!productId || isNaN(quantity) || quantity <= 0 || isNaN(price)) {
+                    isValid = false;
+                    return;
+                }
+
+                items.push({
+                    tipo: productId.startsWith('prod_') ? 'producto' : 'servicio',
+                    nombre: productName,
+                    cantidad: quantity,
+                    precio: price
+                });
+            });
+
+            if (!isValid) {
+                alert('Por favor, asegúrese de que todos los ítems de la venta estén seleccionados y tengan una cantidad válida.');
+                return;
+            }
+
+            if (items.length === 0) {
+                alert('Debe agregar al menos un producto o servicio a la venta.');
+                return;
+            }
+
+            // Buscar el nombre completo del cliente desde la lista hardcodeada
+            const clienteSeleccionado = clientesCargados.find(c => c.id == clienteId);
+            const nombreCliente = clienteSeleccionado ? `${clienteSeleccionado.nombre} ${clienteSeleccionado.apellido}` : 'Cliente Desconocido';
+
+
+            // Simular un ID de venta
+            const newId = ventasData.length > 0 ? Math.max(...ventasData.map(v => v.id)) + 1 : 1;
+            const newSale = {
+                id: newId,
+                fecha: new Date(fechaVenta).toISOString(), 
+                usuario_id: clienteId, 
+                usuario: nombreCliente, 
+                total: totalVenta,
+                estado: 'completada', 
+                detalles: items
+            };
+
+            ventasData.push(newSale);
+            ventasData.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)); 
+            
+            renderSalesTable(ventasData);
+            updateSalesStats();
+            alert('Venta guardada exitosamente!');
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('nuevaVentaModal'));
+            modal.hide();
+            document.getElementById('nuevaVentaForm').reset();
+            document.getElementById('ventaItems').innerHTML = ''; 
+            agregarFila(); 
+            document.getElementById('cliente_id').value = ''; 
+        }
+
+        // Mostrar Catálogo (placeholder)
+        function mostrarCatalogo() {
+            new bootstrap.Modal(document.getElementById('catalogoModal')).show();
+        }
+
+        // Funciones de Impresión
+        function generatePrintContent(dataToPrint, type = 'list') {
+            const printSection = document.getElementById('print-section');
+            let content = '';
+
+            if (type === 'list') {
+                const currentFilterStatus = document.getElementById('filtroEstado').value;
+                const currentFilterStartDate = document.getElementById('filtroFechaInicio').value;
+                const currentFilterEndDate = document.getElementById('filtroFechaFin').value;
+
+                content += '<h4>Reporte de Ventas</h4>';
+                content += `<p><strong>Fecha de Reporte:</strong> ${formatDateTime(new Date().toISOString())}</p>`;
+                if (currentFilterStartDate || currentFilterEndDate || currentFilterStatus) {
+                    content += `<p><strong>Filtros Aplicados:</strong> `;
+                    if (currentFilterStartDate) content += `Desde: ${currentFilterStartDate} `;
+                    if (currentFilterEndDate) content += `Hasta: ${currentFilterEndDate} `;
+                    if (currentFilterStatus) content += `Estado: ${currentFilterStatus.charAt(0).toUpperCase() + currentFilterStatus.slice(1)}`;
+                    content += `</p>`;
+                }
+
+                content += `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Usuario</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                dataToPrint.forEach(venta => {
+                    let estadoText = '';
+                    switch(venta.estado) {
+                        case 'completada': estadoText = 'Completada'; break;
+                        case 'pendiente': estadoText = 'Pendiente'; break;
+                        case 'cancelada': estadoText = 'Cancelada'; break;
+                    }
+                    content += `
+                        <tr>
+                            <td>${venta.id}</td>
+                            <td>${formatDateTime(venta.fecha)}</td>
+                            <td>${venta.usuario}</td>
+                            <td>${formatCurrency(venta.total)}</td>
+                            <td>${estadoText}</td>
+                        </tr>
+                    `;
+                });
+                content += `
+                        </tbody>
+                    </table>
+                `;
+                const totalReporte = dataToPrint.reduce((sum, v) => sum + v.total, 0);
+                content += `<div class="total">Total Ingresos Reporte: ${formatCurrency(totalReporte)}</div>`;
+
+            } else if (type === 'detail') {
+                const venta = dataToPrint;
+                content += `<h4>Detalle de Venta #${venta.id}</h4>`;
+                content += `<p><strong>Fecha:</strong> ${formatDateTime(venta.fecha)}</p>`;
+                content += `<p><strong>Usuario:</strong> ${venta.usuario}</p>`;
+                content += `<p><strong>Estado:</strong> ${venta.estado.charAt(0).toUpperCase() + venta.estado.slice(1)}</p>`;
+                content += `<hr>`;
+                content += `<h6>Productos/Servicios:</h6>`;
+                content += `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                venta.detalles.forEach(detalle => {
+                    content += `
+                        <tr>
+                            <td>${detalle.nombre}</td>
+                            <td>${detalle.cantidad}</td>
+                            <td>${formatCurrency(detalle.precio)}</td>
+                            <td>${formatCurrency(detalle.precio * detalle.cantidad)}</td>
+                        </tr>
+                    `;
+                });
+                content += `
+                        </tbody>
+                    </table>
+                `;
+                content += `<div class="total">Total de Venta: ${formatCurrency(venta.total)}</div>`;
+            }
+
+            printSection.innerHTML = content;
+        }
+
+        function printSalesList() {
+            const fechaInicio = document.getElementById('filtroFechaInicio').value;
+            const fechaFin = document.getElementById('filtroFechaFin').value;
+            const estado = document.getElementById('filtroEstado').value;
+
+            let ventasParaImprimir = ventasData.filter(venta => {
+                let matches = true;
+                const ventaFecha = venta.fecha.split(' ')[0]; 
+
+                if (fechaInicio && ventaFecha < fechaInicio) {
+                    matches = false;
+                }
+                if (fechaFin && ventaFecha > fechaFin) {
+                    matches = false;
+                }
+                if (estado && venta.estado !== estado) {
+                    matches = false;
+                }
+                return matches;
+            });
+
+            generatePrintContent(ventasParaImprimir, 'list');
+            window.print();
+        }
+
+        function printSaleDetail() {
+            const saleId = parseInt(document.getElementById('modalSaleId').textContent);
+            const venta = ventasData.find(v => v.id === saleId);
+            if (venta) {
+                generatePrintContent(venta, 'detail');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('saleDetailModal'));
+                modal.hide();
+                window.print();
+            }
+        }
+
+        // NUEVA FUNCIÓN: Cargar clientes desde la lista hardcodeada
+        function cargarClientesHardcodeados() {
+            const selectCliente = document.getElementById('cliente_id');
+            selectCliente.innerHTML = '<option value="">-- Seleccionar Cliente --</option>'; // Limpiar opciones existentes
+            
+            clientesCargados.forEach(cliente => {
+                const option = document.createElement('option');
+                option.value = cliente.id;
+                option.textContent = `${cliente.nombre} ${cliente.apellido} - ${cliente.email || 'Sin Email'}`;
+                selectCliente.appendChild(option);
+            });
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSalesTable(ventasData);
+            updateSalesStats();
+            agregarFila(); // Llama a agregarFila una vez para la fila inicial del modal de nueva venta.
+            // No llamamos a cargarClientesHardcodeados aquí, se llama dentro de nuevaVenta()
+            // para que se carguen cuando se abre el modal de nueva venta.
+        });
+
+    </script>
+</body>
+{% endblock %}

@@ -1,0 +1,527 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Factura{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>
+                        Generar Nueva Factura
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="facturaForm">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-user me-2"></i>
+                                    Información del Cliente
+                                </h5>
+                                <div class="mb-3">
+                                    <label for="cliente_id" class="form-label">Seleccionar Cliente *</label>
+                                    <select class="form-select" id="cliente_id" name="cliente_id" required>
+                                        <option value="">-- Seleccionar Cliente --</option>
+                                        {% for cliente in clientes %}
+                                        <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellido }} - {{ cliente.email }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    Información de la Factura
+                                </h5>
+                                <div class="mb-3">
+                                    <label for="fecha" class="form-label">Fecha</label>
+                                    <input type="date" class="form-control" id="fecha" name="fecha" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-pills me-2"></i>
+                                    Productos
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="productosTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Precio Unit.</th>
+                                                <th>Stock</th>
+                                                <th>Cantidad</th>
+                                                <th>Subtotal</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-select producto-select" name="producto_id[]">
+                                                        <option value="">-- Seleccionar Producto --</option>
+                                                        {% for producto in productos %}
+                                                        <option value="{{ producto.id }}" data-precio="{{ producto.precio }}" data-stock="{{ producto.stock }}">
+                                                            {{ producto.nombre }} - Bs. {{ "%.2f"|format(producto.precio) }}
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td class="precio-unitario">Bs. 0.00</td>
+                                                <td class="stock-disponible">0</td>
+                                                <td>
+                                                    <input type="number" class="form-control cantidad-input" name="cantidad[]" min="0" max="0" value="0">
+                                                </td>
+                                                <td class="subtotal-producto">Bs. 0.00</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-danger btn-sm remove-row">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <button type="button" class="btn btn-success btn-sm" id="addProducto">
+                                        <i class="fas fa-plus me-1"></i>
+                                        Agregar Producto
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-stethoscope me-2"></i>
+                                    Servicios
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="serviciosTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Servicio</th>
+                                                <th>Precio</th>
+                                                <th>Duración</th>
+                                                <th>Seleccionar</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for servicio in servicios %}
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input servicio-check" type="checkbox" name="servicio_id[]" value="{{ servicio.id }}" data-precio="{{ servicio.precio }}">
+                                                        <label class="form-check-label">
+                                                            <strong>{{ servicio.nombre }}</strong><br>
+                                                            <small class="text-muted">{{ servicio.descripcion }}</small>
+                                                        </label>
+                                                    </div>
+                                                </td>
+                                                <td>Bs. {{ "%.2f"|format(servicio.precio) }}</td>
+                                                <td>{{ servicio.duracion_minutos }} min</td>
+                                                <td class="text-center">
+                                                    <i class="fas fa-check text-success" style="display: none;"></i>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-8"></div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Resumen de la Factura</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Subtotal Productos:</span>
+                                            <span id="subtotalProductos">Bs. 0.00</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Subtotal Servicios:</span>
+                                            <span id="subtotalServicios">Bs. 0.00</span>
+                                        </div>
+                                        <hr>
+                                        <div class="d-flex justify-content-between">
+                                            <strong>Total:</strong>
+                                            <strong id="totalFactura">Bs. 0.00</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/facturacion" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>
+                                        Volver a Lista
+                                    </a>
+                                    <div>
+                                        <button type="button" class="btn btn-info me-2" id="previsualizarBtn">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Previsualizar
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-1"></i>
+                                            Generar Factura
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="previsualizacionModal" tabindex="-1" aria-labelledby="previsualizacionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previsualizacionModalLabel">
+                    <i class="fas fa-file-invoice me-2"></i>
+                    Previsualización de Factura
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="previsualizacionContent">
+                </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-success me-2" id="printFacturaBtn">
+                    <i class="fas fa-print me-1"></i>
+                    Imprimir
+                </button>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('facturaForm').submit()">
+                    <i class="fas fa-check me-1"></i>
+                    Confirmar y Generar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha actual
+    const fechaInput = document.getElementById('fecha');
+    const today = new Date().toISOString().split('T')[0];
+    fechaInput.value = today;
+
+    let rowCounter = 0;
+
+    // Función para calcular totales
+    function calcularTotales() {
+        let subtotalProductos = 0;
+        let subtotalServicios = 0;
+
+        // Calcular subtotal de productos
+        document.querySelectorAll('.subtotal-producto').forEach(cell => {
+            const valor = parseFloat(cell.textContent.replace('Bs. ', '')) || 0;
+            subtotalProductos += valor;
+        });
+
+        // Calcular subtotal de servicios
+        document.querySelectorAll('.servicio-check:checked').forEach(checkbox => {
+            const precio = parseFloat(checkbox.dataset.precio) || 0;
+            subtotalServicios += precio;
+        });
+
+        // Actualizar interfaz
+        document.getElementById('subtotalProductos').textContent = `Bs. ${subtotalProductos.toFixed(2)}`;
+        document.getElementById('subtotalServicios').textContent = `Bs. ${subtotalServicios.toFixed(2)}`;
+        document.getElementById('totalFactura').textContent = `Bs. ${(subtotalProductos + subtotalServicios).toFixed(2)}`;
+    }
+
+    // Manejar cambio en selección de productos
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('producto-select')) {
+            const row = e.target.closest('tr');
+            const selectedOption = e.target.selectedOptions[0];
+            
+            if (selectedOption.value) {
+                const precio = parseFloat(selectedOption.dataset.precio) || 0;
+                const stock = parseInt(selectedOption.dataset.stock) || 0;
+                
+                row.querySelector('.precio-unitario').textContent = `Bs. ${precio.toFixed(2)}`;
+                row.querySelector('.stock-disponible').textContent = stock;
+                row.querySelector('.cantidad-input').max = stock;
+                row.querySelector('.cantidad-input').value = 1;
+                row.querySelector('.subtotal-producto').textContent = `Bs. ${precio.toFixed(2)}`;
+            } else {
+                row.querySelector('.precio-unitario').textContent = 'Bs. 0.00';
+                row.querySelector('.stock-disponible').textContent = '0';
+                row.querySelector('.cantidad-input').max = 0;
+                row.querySelector('.cantidad-input').value = 0;
+                row.querySelector('.subtotal-producto').textContent = 'Bs. 0.00';
+            }
+            calcularTotales();
+        }
+    });
+
+    // Manejar cambio en cantidad
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('cantidad-input')) {
+            const row = e.target.closest('tr');
+            const cantidad = parseInt(e.target.value) || 0;
+            const precioText = row.querySelector('.precio-unitario').textContent;
+            const precio = parseFloat(precioText.replace('Bs. ', '')) || 0;
+            const subtotal = cantidad * precio;
+            
+            row.querySelector('.subtotal-producto').textContent = `Bs. ${subtotal.toFixed(2)}`;
+            calcularTotales();
+        }
+    });
+
+    // Manejar cambio en servicios
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('servicio-check')) {
+            const row = e.target.closest('tr');
+            const icon = row.querySelector('.fas.fa-check');
+            
+            if (e.target.checked) {
+                icon.style.display = 'inline';
+            } else {
+                icon.style.display = 'none';
+            }
+            calcularTotales();
+        }
+    });
+
+    // Agregar nueva fila de producto
+    document.getElementById('addProducto').addEventListener('click', function() {
+        const tbody = document.querySelector('#productosTable tbody');
+        const newRow = tbody.rows[0].cloneNode(true);
+        
+        // Limpiar valores de la nueva fila
+        newRow.querySelector('.producto-select').value = '';
+        newRow.querySelector('.precio-unitario').textContent = 'Bs. 0.00';
+        newRow.querySelector('.stock-disponible').textContent = '0';
+        newRow.querySelector('.cantidad-input').value = 0;
+        newRow.querySelector('.cantidad-input').max = 0;
+        newRow.querySelector('.subtotal-producto').textContent = 'Bs. 0.00';
+        
+        tbody.appendChild(newRow);
+    });
+
+    // Eliminar fila de producto
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-row')) {
+            const tbody = document.querySelector('#productosTable tbody');
+            if (tbody.rows.length > 1) {
+                e.target.closest('tr').remove();
+                calcularTotales();
+            } else {
+                alert('Debe mantener al menos una fila de producto.');
+            }
+        }
+    });
+
+    // Previsualización
+    document.getElementById('previsualizarBtn').addEventListener('click', function() {
+        const clienteSelect = document.getElementById('cliente_id');
+        const clienteNombre = clienteSelect.selectedOptions[0]?.text || 'No seleccionado';
+        
+        let productosHTML = '';
+        let serviciosHTML = '';
+        
+        // Generar HTML de productos
+        document.querySelectorAll('#productosTable tbody tr').forEach(row => {
+            const productoSelect = row.querySelector('.producto-select');
+            const cantidad = row.querySelector('.cantidad-input').value;
+            const subtotal = row.querySelector('.subtotal-producto').textContent;
+            
+            if (productoSelect.value && parseInt(cantidad) > 0) {
+                const productoNombre = productoSelect.selectedOptions[0].text;
+                productosHTML += `
+                    <tr>
+                        <td>${productoNombre}</td>
+                        <td class="text-center">${cantidad}</td>
+                        <td class="text-end">${subtotal}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        // Generar HTML de servicios
+        document.querySelectorAll('.servicio-check:checked').forEach(checkbox => {
+            const row = checkbox.closest('tr');
+            const servicioNombre = row.querySelector('.form-check-label strong').textContent;
+            const precio = row.querySelector('td:nth-child(2)').textContent;
+            
+            serviciosHTML += `
+                <tr>
+                    <td>${servicioNombre}</td>
+                    <td class="text-center">1</td>
+                    <td class="text-end">${precio}</td>
+                </tr>
+            `;
+        });
+
+        const previsualizacionHTML = `
+            <div class="text-center mb-4">
+                <img src="/static/img/logo-horizontal.svg" alt="Logotipo de BioVet" style="max-width: 150px; height: auto;">
+                <h4 class="mt-2">Clínica Veterinaria BioVet</h4>
+                <p class="text-muted">Dirección: Av. Principal #123, La Paz, Bolivia</p>
+                <p class="text-muted">Teléfono: +591 71234567 | Email: BioVetvet@clinica.com</p>
+                <h3 class="mt-4">FACTURA</h3>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h6><strong>Cliente:</strong> ${clienteNombre}</h6>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h6><strong>Fecha:</strong> ${document.getElementById('fecha').value}</h6>
+                </div>
+            </div>
+            <hr>
+            
+            ${productosHTML ? `
+                <h6 class="text-primary">Productos:</h6>
+                <table class="table table-sm table-bordered mb-4">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${productosHTML}
+                    </tbody>
+                </table>
+            ` : ''}
+            
+            ${serviciosHTML ? `
+                <h6 class="text-primary">Servicios:</h6>
+                <table class="table table-sm table-bordered mb-4">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${serviciosHTML}
+                    </tbody>
+                </table>
+            ` : ''}
+            
+            <hr>
+            <div class="row">
+                <div class="col-8"></div>
+                <div class="col-4">
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Subtotal Productos:</td>
+                            <td class="text-end">${document.getElementById('subtotalProductos').textContent}</td>
+                        </tr>
+                        <tr>
+                            <td>Subtotal Servicios:</td>
+                            <td class="text-end">${document.getElementById('subtotalServicios').textContent}</td>
+                        </tr>
+                        <tr class="table-primary">
+                            <td><strong>Total:</strong></td>
+                            <td class="text-end"><strong>${document.getElementById('totalFactura').textContent}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('previsualizacionContent').innerHTML = previsualizacionHTML;
+        new bootstrap.Modal(document.getElementById('previsualizacionModal')).show();
+    });
+
+    // Función para imprimir la factura
+    document.getElementById('printFacturaBtn').addEventListener('click', function() {
+        const printContent = document.getElementById('previsualizacionContent').innerHTML;
+        const originalBody = document.body.innerHTML;
+
+        document.body.innerHTML = `
+            <style>
+                @media print {
+                    body {
+                        font-family: Arial, sans-serif;
+                        margin: 20mm; /* Adjust margins as needed for printing */
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 1rem;
+                    }
+                    th, td {
+                        border: 1px solid #dee2e6;
+                        padding: 0.75rem;
+                        vertical-align: top;
+                    }
+                    .text-end {
+                        text-align: right;
+                    }
+                    .text-center {
+                        text-align: center;
+                    }
+                    .table-primary {
+                        background-color: #cfe2ff !important;
+                    }
+                    h3, h4, h5, h6 {
+                        margin-bottom: 0.5rem;
+                    }
+                    hr {
+                        border-top: 1px solid rgba(0,0,0,.1);
+                        margin-top: 1rem;
+                        margin-bottom: 1rem;
+                    }
+                    .modal-footer, .btn, .form-check-input, .form-control, .form-select, .card-header, .card-body {
+                        display: none !important; /* Hide non-invoice elements */
+                    }
+                    img {
+                        display: block;
+                        margin: 0 auto;
+                    }
+                }
+            </style>
+            ${printContent}
+        `;
+        window.print();
+        document.body.innerHTML = originalBody; // Restore original content after printing
+        location.reload(); // Reload to ensure all event listeners are reattached
+    });
+
+    // Validación del formulario
+    document.getElementById('facturaForm').addEventListener('submit', function(e) {
+        const clienteId = document.getElementById('cliente_id').value;
+        const totalFactura = parseFloat(document.getElementById('totalFactura').textContent.replace('Bs. ', ''));
+        
+        if (!clienteId) {
+            e.preventDefault();
+            alert('Debe seleccionar un cliente.');
+            return;
+        }
+        
+        if (totalFactura <= 0) {
+            e.preventDefault();
+            alert('Debe agregar al menos un producto o servicio.');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

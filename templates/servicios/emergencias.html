@@ -1,0 +1,985 @@
+{% extends "base.html" %}
+
+{% block title %}Emergencias 24/7 - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: linear-gradient(130deg, #fdbae4 0%, #ec7fec 100%);
+        --gradient-1: linear-gradient(130deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(130deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(130deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: var(--light-bg);
+    }
+
+    /* Navbar Styles - MODIFICADO PARA SER MÁS PEQUEÑO */
+    .navbar {
+        background: var(--gradient-1) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        padding: 0.3rem 0;
+        min-height: 50px;
+    }
+
+    .navbar-brand {
+        font-weight: 900;
+        font-size: 1.2rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        letter-spacing: 1px;
+        padding: 0.2rem 0;
+    }
+
+    .nav-link {
+        font-weight: 500;
+        transition: all 0.3s ease;
+        position: relative;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.75rem;
+    }
+
+    .nav-link:hover {
+        transform: translateY(-2px);
+    }
+
+    .dropdown-menu {
+        font-size: 0.85rem;
+    }
+
+    .dropdown-item {
+        padding: 0.3rem 1rem;
+    }
+
+    .navbar-toggler {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: var(--gradient-1);
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="pawprint" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="25" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><ellipse cx="50" cy="60" rx="12" ry="18" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23pawprint)"/></svg>') center/cover;
+        opacity: 0.1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: white;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        margin-bottom: 1.5rem;
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 2rem;
+        animation: fadeInUp 1s ease-out 0.2s both;
+    }
+
+    /* Logo Styles */
+    .BioVet-logo {
+        width: 150px;
+        height: 150px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        animation: logoFloat 3s ease-in-out infinite;
+        position: relative;
+        overflow: hidden;
+        border: 3px solid rgba(255,255,255,0.2);
+    }
+
+    .BioVet-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        z-index: -1;
+    }
+
+    .BioVet-logo img {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        position: relative;
+        z-index: 2;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+
+    .BioVet-logo:hover img {
+        transform: scale(1.1);
+    }
+
+    .BioVet-brand {
+        font-size: 4rem;
+        font-weight: 900;
+        background: linear-gradient(45deg, #ff6b9d, #ffa726, #51cf66, #4a90e2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(255,107,157,0.5);
+        letter-spacing: 8px;
+        margin-bottom: 1rem;
+        animation: textGlow 2s ease-in-out infinite alternate;
+    }
+
+    /* Buttons */
+    .btn-hero {
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin: 0 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary-hero {
+        background: var(--gradient-2);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    }
+
+    .btn-outline-hero {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    /* Services Section */
+    .services-section {
+        padding: 5rem 0;
+        background: white;
+    }
+
+    .service-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-2);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .service-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .service-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .service-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .service-description {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    /* Stats Section */
+    .stats-section {
+        background: var(--gradient-1);
+        padding: 4rem 0;
+        color: white;
+    }
+
+    .stat-item {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    /* Footer */
+    .footer {
+        background: #1a1a2e;
+        color: white;
+        padding: 3rem 0 1rem;
+    }
+
+    .footer h5 {
+        color: #ff6b9d;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .footer .list-unstyled li {
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .footer .list-unstyled li:hover {
+        transform: translateX(5px);
+        color: #ff6b9d;
+    }
+
+    /* Iconos más pequeños - NUEVA SECCIÓN */
+    .small-icon {
+        width: 12px;
+        height: 12px;
+        font-size: 0.75rem;
+    }
+
+    .process-icon {
+        width: 10px;
+        height: 10px;
+        font-size: 0.7rem;
+    }
+
+    .preventive-icon {
+        width: 12px;
+        height: 12px;
+        font-size: 0.8rem;
+    }
+
+    /* Contenedor principal */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .max-w-4xl {
+        max-width: 56rem;
+    }
+
+    .mx-auto {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .px-4 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .py-8 {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    /* Utilidades de texto */
+    .text-center {
+        text-align: center;
+    }
+
+    .text-4xl {
+        font-size: 2.25rem;
+        line-height: 2.5rem;
+    }
+
+    .text-xl {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+
+    .text-2xl {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+
+    .text-lg {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+    }
+
+    .text-sm {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .font-bold {
+        font-weight: 700;
+    }
+
+    .font-semibold {
+        font-weight: 600;
+    }
+
+    /* Colores */
+    .text-gray-800 {
+        color: #1f2937;
+    }
+
+    .text-gray-700 {
+        color: #374151;
+    }
+
+    .text-gray-600 {
+        color: #4b5563;
+    }
+
+    .text-gray-100 {
+        color: #f3f4f6;
+    }
+
+    .text-white {
+        color: white;
+    }
+
+    .text-green-800 {
+        color: #14532d;
+    }
+
+    .text-green-600 {
+        color: #16a34a;
+    }
+
+    .text-red-800 {
+        color: #991b1b;
+    }
+
+    .text-yellow-800 {
+        color: #92400e;
+    }
+
+    .text-blue-600 {
+        color: #2563eb;
+    }
+
+    /* Backgrounds */
+    .bg-white {
+        background-color: white;
+    }
+
+    .bg-green-50 {
+        background-color: #f0fdf4;
+    }
+
+    .bg-red-50 {
+        background-color: #fef2f2;
+    }
+
+    .bg-yellow-50 {
+        background-color: #fffbeb;
+    }
+
+    .bg-green-100 {
+        background-color: #dcfce7;
+    }
+
+    .bg-blue-600 {
+        background-color: #2563eb;
+    }
+
+    .bg-green-600 {
+        background-color: #16a34a;
+    }
+
+    .bg-gray-600 {
+        background-color: #4b5563;
+    }
+
+    .bg-green-500 {
+        background-color: #22c55e;
+    }
+
+    .bg-red-500 {
+        background-color: #ef4444;
+    }
+
+    .bg-yellow-500 {
+        background-color: #eab308;
+    }
+
+    /* Gradientes */
+    .bg-gradient-to-r {
+        background-image: linear-gradient(to right, var(--tw-gradient-stops));
+    }
+
+    .from-green-10 {
+        --tw-gradient-from: #dcfce7;
+        --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(220, 252, 231, 0));
+    }
+
+    .to-blue-10 {
+        --tw-gradient-to: #dbeafe;
+    }
+
+    /* Layout */
+    .grid {
+        display: grid;
+    }
+
+    .grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gap-8 {
+        gap: 2rem;
+    }
+
+    .gap-6 {
+        gap: 1.5rem;
+    }
+
+    .gap-4 {
+        gap: 1rem;
+    }
+
+    .space-y-2 > * + * {
+        margin-top: 0.5rem;
+    }
+
+    .space-y-4 > * + * {
+        margin-top: 1rem;
+    }
+
+    .space-y-6 > * + * {
+        margin-top: 1.5rem;
+    }
+
+    /* Flexbox */
+    .flex {
+        display: flex;
+    }
+
+    .flex-col {
+        flex-direction: column;
+    }
+
+    .flex-row {
+        flex-direction: row;
+    }
+
+    .items-center {
+        align-items: center;
+    }
+
+    .justify-center {
+        justify-content: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .flex-1 {
+        flex: 1 1 0%;
+    }
+
+    /* Spacing */
+    .mb-2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-3 {
+        margin-bottom: 0.75rem;
+    }
+
+    .mb-4 {
+        margin-bottom: 1rem;
+    }
+
+    .mb-6 {
+        margin-bottom: 1.5rem;
+    }
+
+    .mb-8 {
+        margin-bottom: 2rem;
+    }
+
+    .mr-3 {
+        margin-right: 0.75rem;
+    }
+
+    .mr-4 {
+        margin-right: 1rem;
+    }
+
+    .mx-auto {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .p-6 {
+        padding: 1.5rem;
+    }
+
+    .p-8 {
+        padding: 2rem;
+    }
+
+    .px-8 {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+    .py-3 {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .pl-4 {
+        padding-left: 1rem;
+    }
+
+    /* Borders */
+    .rounded-lg {
+        border-radius: 0.5rem;
+    }
+
+    .rounded-full {
+        border-radius: 9999px;
+    }
+
+    .border-l-4 {
+        border-left-width: 4px;
+    }
+
+    .border-green-500 {
+        border-color: #22c55e;
+    }
+
+    /* Shadows */
+    .shadow-lg {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Transitions */
+    .transition {
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+    }
+
+    .duration-300 {
+        transition-duration: 300ms;
+    }
+
+    /* Hover effects */
+    .hover\:bg-green-700:hover {
+        background-color: #15803d;
+    }
+
+    .hover\:bg-gray-700:hover {
+        background-color: #374151;
+    }
+
+    /* Animaciones */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-15px);
+        }
+    }
+
+    @keyframes textGlow {
+        0% {
+            text-shadow: 0 0 20px rgba(255,107,157,0.5);
+        }
+        100% {
+            text-shadow: 0 0 40px rgba(255,107,157,0.8), 0 0 60px rgba(255,107,157,0.6);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .BioVet-logo {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .BioVet-logo img {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .BioVet-brand {
+            font-size: 3rem;
+            letter-spacing: 4px;
+        }
+
+        .navbar {
+            padding: 0.2rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1rem;
+        }
+        
+        .nav-link {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .grid-cols-2, .grid-cols-3 {
+            grid-template-columns: 1fr;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .md\:grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .md\:grid-cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .md\:flex-row {
+            flex-direction: row;
+        }
+
+        .md\:space-y-0 > * + * {
+            margin-top: 0;
+        }
+
+        .md\:space-x-4 > * + * {
+            margin-left: 1rem;
+        }
+
+        .md\:block {
+            display: block;
+        }
+    }
+
+    .inline-block {
+        display: inline-block;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .w-2 {
+        width: 0.5rem;
+    }
+
+    .h-2 {
+        height: 0.5rem;
+    }
+
+    .w-12 {
+        width: 3rem;
+    }
+
+    .h-12 {
+        height: 3rem;
+    }
+
+    .w-16 {
+        width: 4rem;
+    }
+
+    .h-16 {
+        height: 4rem;
+    }
+
+    .w-8 {
+        width: 2rem;
+    }
+
+    .h-8 {
+        height: 2rem;
+    }
+</style>
+
+<div class="emergency-hero bg-gradient-to-r from-red-600 to-red-800 text-white py-16">
+    <div class="container mx-auto px-4 text-center">
+        <div class="flex items-center justify-center mb-6">
+            <div class="bg-white/20 p-4 rounded-full mr-4">
+                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C13.1 2 14 2.9 14 4V8H18C19.1 8 20 8.9 20 10S19.1 12 18 12H14V16C14 17.1 13.1 18 12 18S10 17.1 10 16V12H6C4.9 12 4 11.1 4 10S4.9 8 6 8H10V4C10 2.9 10.9 2 12 2Z"/>
+                </svg>
+            </div>
+            <h1 class="text-5xl font-bold">EMERGENCIAS 24/7</h1>
+        </div>
+        <p class="text-xl mb-8 max-w-3xl mx-auto">
+            Atención veterinaria de urgencia las 24 horas del día, los 365 días del año. 
+            Tu mascota nunca está sola cuando más nos necesita.
+        </p>
+       
+    </div>
+</div>
+
+<div class="container mx-auto px-4 py-12">
+    <!-- Información de Contacto de Emergencia -->
+    <div class="bg-red-50 border-l-4 border-red-500 p-6 mb-8 rounded-r-lg">
+        <div class="flex items-center mb-4">
+            <svg class="w-8 h-8 text-red-500 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+            </svg>
+            <h2 class="text-2xl font-bold text-red-800">Contacto de Emergencia</h2>
+        </div>
+        <div class="text-lg text-red-700">
+            <p><strong>Teléfono:</strong> <a href="tel:+1234567890" class="hover:underline">+712 34567</a></p>
+            <p><strong>WhatsApp:</strong> <a href="https://wa.me/1234567890" class="hover:underline">++712 34567</a></p>
+            <p><strong>Email:</strong> <a href="mailto:emergencias@veterinaria.com" class="hover:underline">emergencias@veterinaria.com</a></p>
+        </div>
+    </div>
+
+    <!-- Situaciones de Emergencia -->
+    <div class="mb-12">
+        <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">¿Cuándo es una Emergencia?</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-red-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M12 17C11.4 17 11 16.6 11 16V12C11 11.4 11.4 11 12 11S13 11.4 13 12V16C13 16.6 12.6 17 12 17M13 9H11V7H13V9Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Respiración Dificultosa</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Jadeo excesivo</li>
+                    <li>• Respiración rápida o superficial</li>
+                    <li>• Encías azules o pálidas</li>
+                    <li>• Colapso o pérdida de conciencia</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-orange-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-orange-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 17C11.45 17 11 16.55 11 16S11.45 15 12 15 13 15.45 13 16 12.55 17 12 17M12 13C11.45 13 11 12.55 11 12V8C11 7.45 11.45 7 12 7S13 7.45 13 8V12C13 12.55 12.55 13 12 13Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Traumatismos</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Atropellos</li>
+                    <li>• Caídas desde altura</li>
+                    <li>• Heridas profundas</li>
+                    <li>• Fracturas visibles</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-purple-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-purple-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 11H7V9H9V11M13 7H11V13H13V7M17 7H15V11H17V7M5 3C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3H5Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Intoxicaciones</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Ingestión de chocolate</li>
+                    <li>• Productos químicos</li>
+                    <li>• Plantas tóxicas</li>
+                    <li>• Medicamentos humanos</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-green-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Convulsiones</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Movimientos involuntarios</li>
+                    <li>• Pérdida del control</li>
+                    <li>• Rigidez muscular</li>
+                    <li>• Duración prolongada</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-blue-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 13C11.45 13 11 12.55 11 12V8C11 7.45 11.45 7 12 7S13 7.45 13 8V12C13 12.55 12.55 13 12 13M12 17C11.45 17 11 16.55 11 16S11.45 15 12 15 13 15.45 13 16 12.55 17 12 17Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Emergencias Reproductivas</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Distocia (parto difícil)</li>
+                    <li>• Hemorragias</li>
+                    <li>• Prolapsos</li>
+                    <li>• Retención placentaria</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-yellow-500">
+                <div class="flex items-center mb-4">
+                    <div class="bg-yellow-100 p-3 rounded-full mr-4">
+                        <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C13.1 2 14 2.9 14 4V8H18C19.1 8 20 8.9 20 10S19.1 12 18 12H14V16C14 17.1 13.1 18 12 18S10 17.1 10 16V12H6C4.9 12 4 11.1 4 10S4.9 8 6 8H10V4C10 2.9 10.9 2 12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800">Otras Emergencias</h3>
+                </div>
+                <ul class="text-gray-600 space-y-2">
+                    <li>• Dilatación gástrica</li>
+                    <li>• Obstrucción urinaria</li>
+                    <li>• Golpe de calor</li>
+                    <li>• Hipotermia severa</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proceso de Atención -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-8 rounded-xl mb-12">
+        <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Nuestro Proceso de Atención</h2>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">1</div>
+                <h3 class="text-lg font-semibold mb-2">Contacto Inmediato</h3>
+                <p class="text-gray-600">Llama y describe la situación. Te daremos instrucciones inmediatas.</p>
+            </div>
+            <div class="text-center">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">2</div>
+                <h3 class="text-lg font-semibold mb-2">Preparación</h3>
+                <p class="text-gray-600">Nuestro equipo se prepara mientras vienes camino a la clínica.</p>
+            </div>
+            <div class="text-center">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">3</div>
+                <h3 class="text-lg font-semibold mb-2">Evaluación Rápida</h3>
+                <p class="text-gray-600">Triaje inmediato para determinar la gravedad y prioridad.</p>
+            </div>
+            <div class="text-center">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">4</div>
+                <h3 class="text-lg font-semibold mb-2">Tratamiento</h3>
+                <p class="text-gray-600">Atención veterinaria especializada e inmediata.</p>
+            </div>
+        </div>
+    </div>
+
+
+   
+</div>
+{% endblock %}

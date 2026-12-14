@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Listado de Pacientes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Mis Pacientes</h1>
+        <a href="{{ url_for('nuevo_paciente') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i> Nuevo Paciente
+        </a>
+    </div>
+    
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ messages[0] }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+    {% endwith %}
+    
+    {% if pacientes %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for paciente in pacientes %}
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header {% if paciente.especie == 'Perro' %}bg-primary text-white{% elif paciente.especie == 'Gato' %}bg-warning{% else %}bg-info text-white{% endif %}">
+                    <h5 class="card-title mb-0">{{ paciente.nombre }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <span class="fw-bold">Especie:</span> {{ paciente.especie }}
+                    </div>
+                    <div class="mb-3">
+                        <span class="fw-bold">Raza:</span> {{ paciente.raza }}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <span class="fw-bold">Género:</span> {{ paciente.genero }}
+                        </div>
+                        <div class="col-6">
+                            <span class="fw-bold">Peso:</span> {{ paciente.peso }} kg
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <span class="fw-bold">Fecha de nacimiento:</span> {{ paciente.fecha_nacimiento.strftime('%d/%m/%Y') }}
+                    </div>
+                    {% if current_user.rol != 'cliente' %}
+                    <div class="mb-3">
+                        <span class="fw-bold">Propietario:</span> {{ paciente.propietario.nombre }} {{ paciente.propietario.apellido }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('detalle_paciente', id=paciente.id) }}" class="btn btn-sm btn-outline-primary">Ver Detalles</a>
+                        <a href="{{ url_for('historial_paciente', paciente_id=paciente.id) }}" class="btn btn-sm btn-outline-secondary">Historial</a>
+                        <a href="{{ url_for('nueva_cita') }}?paciente_id={{ paciente.id }}" class="btn btn-sm btn-outline-success">Nueva Cita</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <h4 class="alert-heading">No hay pacientes registrados</h4>
+        <p>Aún no has registrado ninguna mascota en el sistema. Para agregar un nuevo paciente, haz clic en el botón "Nuevo Paciente".</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

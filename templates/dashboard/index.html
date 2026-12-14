@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Principal - Clínica Veterinaria{% endblock %}
+
+{% block content %}
+<style>
+    /* Variables de colores profesionales */
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: #7b68ee;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(135deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    /* Estilos personalizados para el panel de administración */
+    .admin-container {
+        min-height: 100vh;
+        background: var(--gradient-1);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        position: relative;
+        overflow: hidden;
+        font-family: 'Poppins', sans-serif;
+        padding: 2rem 0;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    .admin-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="pawprint" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="25" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="25" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="75" r="8" fill="rgba(255,255,255,0.05)"/><ellipse cx="50" cy="60" rx="12" ry="18" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23pawprint)"/></svg>') center/cover;
+        opacity: 0.1;
+    }
+
+    .admin-header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .veterinary-logo {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        border: 3px solid var(--warning-color);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        animation: logoFloat 3s ease-in-out infinite;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .veterinary-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        z-index: -1;
+    }
+    
+    .veterinary-logo img {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+        position: relative;
+        z-index: 2;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+    
+    .veterinary-logo:hover img {
+        transform: scale(1.1);
+    }
+    
+    .veterinary-icon-fallback {
+        font-size: 2rem;
+        color: var(--success-color);
+    }
+    
+    @keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .card.bg-primary {
+        background: var(--gradient-1) !important;
+        color: white;
+    }
+
+    .card.bg-success {
+        background: var(--gradient-3) !important;
+        color: white;
+    }
+
+    .card.bg-warning {
+        background: var(--gradient-2) !important;
+        color: white;
+    }
+
+    .card-header.bg-info {
+        background: var(--gradient-1) !important;
+        color: white;
+        border-bottom: 3px solid var(--warning-color);
+    }
+
+    .card-header.bg-dark {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+        color: white;
+        border-bottom: 3px solid var(--accent-color);
+    }
+
+    .list-group-item {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        border-radius: 12px !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .list-group-item:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: translateX(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-light {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        color: #333;
+    }
+
+    .btn-light:hover {
+        background: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-outline-primary {
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-primary:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(74, 144, 226, 0.4);
+    }
+
+    .btn-outline-success {
+        border: 2px solid var(--success-color);
+        color: var(--success-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-success:hover {
+        background: var(--success-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(81, 207, 102, 0.4);
+    }
+
+    .btn-outline-danger {
+        border: 2px solid var(--accent-color);
+        color: var(--accent-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-danger:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    h1, h2, h5 {
+        font-weight: 700;
+    }
+
+    .display-4 {
+        font-weight: 800;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .paw-print {
+        position: absolute;
+        opacity: 0.15;
+        font-size: 2rem;
+        animation: pawFloat 6s ease-in-out infinite;
+    }
+    
+    .paw-1 { color: var(--accent-color); }
+    .paw-2 { color: var(--success-color); }
+    .paw-3 { color: var(--primary-color); }
+    .paw-4 { color: var(--secondary-color); }
+    
+    @keyframes pawFloat {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        25% { transform: rotate(5deg) scale(1.1); }
+        75% { transform: rotate(-5deg) scale(0.9); }
+    }
+    
+    .paw-1 { top: 10%; left: 5%; animation-delay: 0s; }
+    .paw-2 { top: 20%; right: 10%; animation-delay: 2s; }
+    .paw-3 { bottom: 30%; left: 8%; animation-delay: 4s; }
+    .paw-4 { bottom: 10%; right: 15%; animation-delay: 1s; }
+
+    /* Responsive horizontal BioVet lockup */
+    .veterinary-logo {
+        width: 230px;
+        height: 64px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+        overflow: visible;
+    }
+    .veterinary-logo::before { display: none; }
+    .veterinary-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+    .BioVet-logo {
+        width: 270px;
+        height: 72px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+    .BioVet-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+</style>
+
+<div class="admin-container">
+    <!-- Elementos decorativos de huellas -->
+    <div class="paw-print paw-1">🐾</div>
+    <div class="paw-print paw-2">🐾</div>
+    <div class="paw-print paw-3">🐾</div>
+    <div class="paw-print paw-4">🐾</div>
+    
+    <div class="container mt-4">
+        <!-- Mensaje de Bienvenida -->
+        <div class="admin-header">
+            <div class="veterinary-logo">
+                <img src="{{ url_for('static', filename='img/logo-horizontal.svg') }}" alt="Logotipo de BioVet" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <i class="fas fa-stethoscope veterinary-icon-fallback" style="display: none;"></i>
+            </div>
+            <h2 class="display-4">Bienvenido, {{ current_user.nombre }}</h2>
+            <p class="lead">Panel de control de la Clínica Veterinaria</p>
+        </div>
+
+        <!-- Alertas y Notificaciones -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <!-- Panel Izquierdo: Acciones Rápidas -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h4>Acciones Rápidas</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="{{ url_for('nueva_cita') }}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-calendar-plus"></i> Agendar Cita
+                            </a>
+                            <a href="{{ url_for('lista_pacientes') }}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-paw"></i> Mis Mascotas
+                            </a>
+                            <a href="{{ url_for('profile') }}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-user-edit"></i> Editar Perfil
+                            </a>
+                            <a href="{{ url_for('lista_servicios') }}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-heartbeat"></i> Servicios
+                            </a>
+                            <a href="{{ url_for('catalogo_farmacia') }}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-pills"></i> Farmacia
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Central: Citas Pendientes -->
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4>
+                            {% if current_user.rol == 'veterinario' %}
+                                Citas del Día
+                            {% else %}
+                                Citas Pendientes
+                            {% endif %}
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if (current_user.rol == 'cliente' and citas_pendientes) or (current_user.rol == 'veterinario' and citas_hoy) %}
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>Fecha y Hora</th>
+                                            {% if current_user.rol == 'veterinario' %}
+                                                <th>Paciente</th>
+                                                <th>Propietario</th>
+                                            {% else %}
+                                                <th>Mascota</th>
+                                            {% endif %}
+                                            <th>Servicio</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if current_user.rol == 'cliente' %}
+                                            {% for cita in citas_pendientes %}
+                                            <tr>
+                                                <td>{{ cita.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</td>
+                                                <td>{{ cita.paciente.nombre }}</td>
+                                                <td>{{ cita.servicio.nombre if cita.servicio else 'Consulta General' }}</td>
+                                                <td>
+                                                    {% if cita.estado == 'pendiente' %}
+                                                        <span class="badge badge-warning">Pendiente</span>
+                                                    {% elif cita.estado == 'confirmada' %}
+                                                        <span class="badge badge-success">Confirmada</span>
+                                                    {% elif cita.estado == 'completada' %}
+                                                        <span class="badge badge-info">Completada</span>
+                                                    {% elif cita.estado == 'cancelada' %}
+                                                        <span class="badge badge-danger">Cancelada</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <a href="{{ url_for('detalle_cita', id=cita.id) }}" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            {% for cita in citas_hoy %}
+                                            <tr>
+                                                <td>{{ cita.fecha_hora.strftime('%H:%M') }}</td>
+                                                <td>{{ cita.paciente.nombre }}</td>
+                                                <td>{{ cita.paciente.propietario.nombre }} {{ cita.paciente.propietario.apellido }}</td>
+                                                <td>{{ cita.servicio.nombre if cita.servicio else 'Consulta General' }}</td>
+                                                <td>
+                                                    {% if cita.estado == 'pendiente' %}
+                                                        <span class="badge badge-warning">Pendiente</span>
+                                                    {% elif cita.estado == 'confirmada' %}
+                                                        <span class="badge badge-success">Confirmada</span>
+                                                    {% elif cita.estado == 'completada' %}
+                                                        <span class="badge badge-info">Completada</span>
+                                                    {% elif cita.estado == 'cancelada' %}
+                                                        <span class="badge badge-danger">Cancelada</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <a href="{{ url_for('detalle_cita', id=cita.id) }}" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="{{ url_for('nuevo_historial', paciente_id=cita.paciente_id) }}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-notes-medical"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                {% if current_user.rol == 'veterinario' %}
+                                    No tienes citas programadas para hoy.
+                                {% else %}
+                                    No tienes citas pendientes en este momento.
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('nueva_cita') }}" class="btn btn-primary">
+                                <i class="fas fa-calendar-plus"></i> Agendar Nueva Cita
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Panel para Mascotas del Cliente -->
+                {% if current_user.rol == 'cliente' and pacientes %}
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h4>Mis Mascotas</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for paciente in pacientes %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-paw fa-3x mb-3 text-muted"></i>
+                                        <h5 class="card-title">{{ paciente.nombre }}</h5>
+                                        <p class="card-text">
+                                            <span class="badge badge-primary">{{ paciente.especie }}</span>
+                                            <span class="badge badge-secondary">{{ paciente.raza }}</span>
+                                        </p>
+                                        <a href="{{ url_for('detalle_paciente', id=paciente.id) }}" class="btn btn-sm btn-outline-primary">Ver ficha</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('nuevo_paciente') }}" class="btn btn-success">
+                                <i class="fas fa-plus-circle"></i> Agregar Mascota
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

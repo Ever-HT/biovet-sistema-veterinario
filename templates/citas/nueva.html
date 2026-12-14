@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Cita{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Agendar Nueva Cita
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <!-- Selección de Paciente -->
+                            <div class="col-md-6 mb-3">
+                                <label for="paciente_id" class="form-label">
+                                    <i class="fas fa-paw me-1"></i>Paciente *
+                                </label>
+                                <select class="form-select" id="paciente_id" name="paciente_id" required onchange="mostrarInfoPaciente()">
+                                    <option value="">Seleccionar paciente...</option>
+                                    {% for paciente in pacientes %}
+                                    <option value="{{ paciente.id }}" 
+                                            data-especie="{{ paciente.especie }}"
+                                            data-raza="{{ paciente.raza }}"
+                                            data-fecha_nacimiento="{{ paciente.fecha_nacimiento }}"
+                                            data-propietario="{{ paciente.propietario.nombre }} {{ paciente.propietario.apellido }}">
+                                        {{ paciente.nombre }} - {{ paciente.especie }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if not pacientes %}
+                                <div class="alert alert-info mt-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    No tienes pacientes registrados. 
+                                    <a href="{{ url_for('nuevo_paciente') }}" class="alert-link">Registra uno aquí</a>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Servicio -->
+                            <div class="col-md-6 mb-3">
+                                <label for="servicio_id" class="form-label">
+                                    <i class="fas fa-stethoscope me-1"></i>Servicio *
+                                </label>
+                                <select class="form-select" id="servicio_id" name="servicio_id" required onchange="mostrarInfoServicio()">
+                                    <option value="">Seleccionar servicio...</option>
+                                    {% for servicio in servicios %}
+                                    <option value="{{ servicio.id }}" 
+                                            data-precio="{{ servicio.precio }}"
+                                            data-duracion="{{ servicio.duracion_minutos }}"
+                                            data-descripcion="{{ servicio.descripcion }}">
+                                        {{ servicio.nombre }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Información del paciente seleccionado -->
+                        <div id="infoPaciente" class="alert alert-light d-none mb-3">
+                            <h6><i class="fas fa-info-circle me-2"></i>Información del Paciente</h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Especie:</strong> <span id="especiePaciente"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Raza:</strong> <span id="razaPaciente"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Edad:</strong> <span id="edadPaciente"></span> años
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <strong>Propietario:</strong> <span id="propietarioPaciente"></span>
+                            </div>
+                        </div>
+
+                        <!-- Información del servicio seleccionado -->
+                        <div id="infoServicio" class="alert alert-success d-none mb-3">
+                            <h6><i class="fas fa-dollar-sign me-2"></i>Información del Servicio</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Precio:</strong> Bs.<span id="precioServicio"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Duración:</strong> <span id="duracionServicio"></span> minutos
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <strong>Descripción:</strong> <span id="descripcionServicio"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Fecha -->
+                            <div class="col-md-6 mb-3">
+                                <label for="fecha" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Fecha *
+                                </label>
+                                <input type="date" class="form-control" id="fecha" name="fecha" required>
+                            </div>
+
+                            <!-- Hora -->
+                            <div class="col-md-6 mb-3">
+                                <label for="hora" class="form-label">
+                                    <i class="fas fa-clock me-1"></i>Hora *
+                                </label>
+                                <select class="form-select" id="hora" name="hora" required>
+                                    <option value="">Seleccionar hora...</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="08:30">08:30 AM</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="09:30">09:30 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="10:30">10:30 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="11:30">11:30 AM</option>
+                                    <option value="11:00">12:00 AM</option>
+                                    <option value="11:30">12:30 AM</option>
+
+                                    <option value="11:00">01:00 AM</option>
+                                    <option value="11:30">01:30 AM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="14:30">02:30 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="15:30">03:30 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="16:30">04:30 PM</option>
+                                    <option value="17:00">05:00 PM</option>
+                                    <option value="17:30">05:30 PM</option>
+                                    <option value="18:00">06:00 PM</option>
+                                    
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Motivo de la consulta -->
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label">
+                                <i class="fas fa-comment-medical me-1"></i>Motivo de la consulta
+                            </label>
+                            <textarea class="form-control" id="motivo" name="motivo" rows="3" 
+                                      placeholder="Describe brevemente el motivo de la consulta..."></textarea>
+                            <div class="form-text">
+                                Proporciona detalles sobre síntomas, comportamiento o razón de la visita
+                            </div>
+                        </div>
+
+                        <!-- Notas adicionales -->
+                        <div class="mb-4">
+                            <label for="notas" class="form-label">
+                                <i class="fas fa-sticky-note me-1"></i>Notas adicionales
+                            </label>
+                            <textarea class="form-control" id="notas" name="notas" rows="2" 
+                                      placeholder="Información adicional que consideres importante..."></textarea>
+                        </div>
+
+                        <!-- Confirmación de términos -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terminos" required>
+                                <label class="form-check-label" for="terminos">
+                                    Confirmo que la información proporcionada es correcta y acepto los 
+                                    <a href="#" class="text-primary">términos y condiciones</a> del servicio.
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Recordatorio importante -->
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Recordatorio Importante</h6>
+                            <ul class="mb-0">
+                                <li>Llega 15 minutos antes de tu cita</li>
+                                <li>Trae el carnet de vacunación de tu mascota</li>
+                                <li>En caso de emergencia, contacta inmediatamente</li>
+                                <li>Para cancelar, avisa con al menos 2 horas de anticipación</li>
+                            </ul>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a href="{{ url_for('lista_citas') }}" class="btn btn-secondary w-100">
+                                    <i class="fas fa-arrow-left me-2"></i>Cancelar
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-check me-2"></i>Agendar Cita
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información de contacto -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h6><i class="fas fa-phone me-2"></i>¿Necesitas ayuda?</h6>
+                    <p class="mb-0">
+                        Llámanos al <strong>(123) 456-7890</strong> o envía un WhatsApp al 
+                        <strong>(123) 456-7890</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function mostrarInfoPaciente() {
+    const select = document.getElementById('paciente_id');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('especiePaciente').textContent = option.dataset.especie;
+        document.getElementById('razaPaciente').textContent = option.dataset.raza;
+        
+        // Calcular edad basándose en fecha de nacimiento
+        const fechaNacimiento = new Date(option.dataset.fecha_nacimiento);
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - fechaNacimiento.getFullYear();
+        const mesActual = hoy.getMonth();
+        const mesNacimiento = fechaNacimiento.getMonth();
+        
+        if (mesActual < mesNacimiento || (mesActual === mesNacimiento && hoy.getDate() < fechaNacimiento.getDate())) {
+            edad--;
+        }
+        
+        document.getElementById('edadPaciente').textContent = edad;
+        document.getElementById('propietarioPaciente').textContent = option.dataset.propietario;
+        document.getElementById('infoPaciente').classList.remove('d-none');
+    } else {
+        document.getElementById('infoPaciente').classList.add('d-none');
+    }
+}
+
+function mostrarInfoServicio() {
+    const select = document.getElementById('servicio_id');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('precioServicio').textContent = parseFloat(option.dataset.precio).toFixed(2);
+        document.getElementById('duracionServicio').textContent = option.dataset.duracion;
+        document.getElementById('descripcionServicio').textContent = option.dataset.descripcion;
+        document.getElementById('infoServicio').classList.remove('d-none');
+    } else {
+        document.getElementById('infoServicio').classList.add('d-none');
+    }
+}
+
+// Validar que la fecha sea hoy o posterior
+document.getElementById('fecha').addEventListener('change', function() {
+    const inputFecha = this.value;
+    if (!inputFecha) return;
+
+    const hoy = new Date();
+    hoy.setHours(0,0,0,0); // Reset horas para comparar solo fecha
+    const fechaSeleccionada = new Date(inputFecha);
+
+    if (fechaSeleccionada < hoy) {
+        alert("La fecha no puede ser anterior a hoy.");
+        this.value = "";
+        this.focus();
+    }
+});
+
+// Validar también al enviar el formulario
+document.querySelector('form').addEventListener('submit', function(e) {
+    const inputFecha = document.getElementById('fecha').value;
+    if (!inputFecha) {
+        alert("Por favor, selecciona una fecha válida.");
+        e.preventDefault();
+        return;
+    }
+    const hoy = new Date();
+    hoy.setHours(0,0,0,0);
+    const fechaSeleccionada = new Date(inputFecha);
+    if (fechaSeleccionada < hoy) {
+        alert("La fecha no puede ser anterior a hoy.");
+        e.preventDefault();
+    }
+});
+
+// Establecer fecha mínima en el input
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaInput = document.getElementById('fecha');
+    const hoy = new Date();
+    const fechaFormato = hoy.toISOString().split('T')[0];
+    fechaInput.setAttribute('min', fechaFormato);
+});
+</script>
+{% endblock %}

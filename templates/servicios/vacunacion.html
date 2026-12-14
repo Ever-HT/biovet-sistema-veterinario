@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Vacunación Veterinaria{% endblock %}
+
+{% block content %}
+
+<div class="container mx-auto px-4 py-10 max-w-7xl text-[#00497A]">
+
+    <!-- Encabezado -->
+    <div class="grid md:grid-cols-2 gap-8 items-center mb-16">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-[#00AEEF] mb-4">Vacunación veterinaria</h1>
+            <p class="text-base text-gray-700 mb-4">
+                Las <strong>vacunas</strong> son la forma más efectiva para luchar contra ciertas enfermedades muy peligrosas. El proceso consiste en incorporar al organismo agentes inactivos que activan su inmunidad. Así, tu mascota estará protegida toda su vida.
+            </p>
+            <ul class="list-disc pl-6 text-sm text-gray-800 space-y-1 mb-6">
+                <li>Exploración física general previa</li>
+                <li>Selección de vacuna según especie, raza y edad</li>
+            </ul>
+            <a href="/citas/nueva" class="bg-[#002C56] text-white px-6 py-3 font-bold rounded-md hover:bg-[#001E3D] transition">
+                PIDE CITA
+            </a>
+        </div>
+        <div class="flex justify-center">
+            <img src="/static/img/vacunacion.png" alt="Vacunación" class="rounded-full w-72 h-72 object-cover border-4 border-[#00AEEF] shadow-md">
+        </div>
+    </div>
+
+    <!-- Perros -->
+    <div class="grid md:grid-cols-2 gap-10 items-start mb-16">
+        <div>
+            <h2 class="text-2xl font-bold text-[#00AEEF] mb-4">Protocolo de vacunación para perros</h2>
+            <p class="text-sm text-gray-700 mb-4">
+                Las vacunas para perros los protegen de enfermedades graves. Aunque no son obligatorias, son recomendadas para su salud.
+            </p>
+            <ul class="space-y-3 text-sm">
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Monovalente o bivalente para cachorros</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Tetravalente canina (polivalente)</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Pentavalente canina</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Antirrábica</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Anual para perros</li>
+            </ul>
+            <a href="#" class="inline-block mt-4 bg-[#00497A] text-white font-semibold py-2 px-4 rounded hover:bg-[#00325D] transition">CONSULTAR PRECIO</a>
+        </div>
+        <div class="flex justify-center">
+            <img src="/static/img/calendario_perro.png" alt="Calendario Perros" class="rounded-md shadow-md w-full max-w-md">
+        </div>
+    </div>
+
+    <!-- Gatos -->
+    <div class="grid md:grid-cols-2 gap-10 items-start mb-16">
+        <div class="md:order-2">
+            <h2 class="text-2xl font-bold text-[#00AEEF] mb-4">Protocolo de vacunación para gatos</h2>
+            <p class="text-sm text-gray-700 mb-4">
+                Recomendamos el siguiente esquema de vacunación para gatos, ajustado a su estilo de vida y edad:
+            </p>
+            <ul class="space-y-3 text-sm">
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Trivalente para gatos</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Leucemia Felina</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Antirrábica</li>
+                <li class="border-b pb-2"><strong>Vacuna:</strong> Anual para gatos</li>
+            </ul>
+            <a href="#" class="inline-block mt-4 bg-[#00497A] text-white font-semibold py-2 px-4 rounded hover:bg-[#00325D] transition">CONSULTAR PRECIO</a>
+        </div>
+        <div class="md:order-1 flex justify-center">
+            <img src="/static/img/calendario_gato.png" alt="Calendario Gatos" class="rounded-md shadow-md w-full max-w-md">
+        </div>
+    </div>
+
+</div>
+{% endblock %}

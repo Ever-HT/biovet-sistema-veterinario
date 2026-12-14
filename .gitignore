@@ -1,0 +1,16 @@
+# Entornos y cachés de Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Variables y datos locales
+.env
+instance/*.db
+
+# Herramientas y sistema operativo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db

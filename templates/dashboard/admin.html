@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Administración{% endblock %}
+
+{% block content %}
+<style>
+    /* Variables de colores profesionales */
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #7b68ee;
+        --accent-color: #ff6b9d;
+        --success-color: #51cf66;
+        --warning-color: #ffa726;
+        --light-bg: #7b68ee;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #ff6b9d 0%, #ffa726 100%);
+        --gradient-3: linear-gradient(135deg, #51cf66 0%, #4a90e2 100%);
+    }
+
+    /* Estilos personalizados para el panel de administración */
+   
+   /* Estilos personalizados para el panel de administración */
+
+.veterinary-logo {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 1rem 0; /* Changed to top, right, bottom, left */
+    /* Or, for just left alignment: */
+    /* margin-left: 0; */
+    /* margin-right: auto; */ /* This would push it to the left */
+    border: 3px solid var(--warning-color);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    animation: logoFloat 3s ease-in-out infinite;
+    overflow: hidden;
+    position: relative;
+}
+    
+    .veterinary-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        z-index: -1;
+    }
+    
+    .veterinary-logo img {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+        position: relative;
+        z-index: 2;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+    
+    .veterinary-logo:hover img {
+        transform: scale(1.1);
+    }
+    
+    .veterinary-icon-fallback {
+        font-size: 2rem;
+        color: var(--success-color);
+    }
+    
+    @keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .card.bg-primary {
+        background: var(--gradient-1) !important;
+        color: white;
+    }
+
+    .card.bg-success {
+        background: var(--gradient-3) !important;
+        color: white;
+    }
+
+    .card.bg-warning {
+        background: var(--gradient-2) !important;
+        color: white;
+    }
+
+    .card-header.bg-info {
+        background: var(--gradient-1) !important;
+        color: white;
+        border-bottom: 3px solid var(--warning-color);
+    }
+
+    .card-header.bg-dark {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+        color: white;
+        border-bottom: 3px solid var(--accent-color);
+    }
+
+    .list-group-item {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        border-radius: 12px !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .list-group-item:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: translateX(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-light {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        color: #333;
+    }
+
+    .btn-light:hover {
+        background: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-outline-primary {
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-primary:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(74, 144, 226, 0.4);
+    }
+
+    .btn-outline-success {
+        border: 2px solid var(--success-color);
+        color: var(--success-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-success:hover {
+        background: var(--success-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(81, 207, 102, 0.4);
+    }
+
+    .btn-outline-danger {
+        border: 2px solid var(--accent-color);
+        color: var(--accent-color);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-outline-danger:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    h1, h2, h5 {
+        font-weight: 700;
+    }
+
+    .display-4 {
+        font-weight: 800;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .paw-print {
+        position: absolute;
+        opacity: 0.15;
+        font-size: 2rem;
+        animation: pawFloat 6s ease-in-out infinite;
+    }
+    
+    .paw-1 { color: var(--accent-color); }
+    .paw-2 { color: var(--success-color); }
+    .paw-3 { color: var(--primary-color); }
+    .paw-4 { color: var(--secondary-color); }
+    
+    @keyframes pawFloat {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        25% { transform: rotate(5deg) scale(1.1); }
+        75% { transform: rotate(-5deg) scale(0.9); }
+    }
+    
+    .paw-1 { top: 10%; left: 5%; animation-delay: 0s; }
+    .paw-2 { top: 20%; right: 10%; animation-delay: 2s; }
+    .paw-3 { bottom: 30%; left: 8%; animation-delay: 4s; }
+    .paw-4 { bottom: 10%; right: 15%; animation-delay: 1s; }
+
+    /* Responsive horizontal BioVet lockup */
+    .veterinary-logo {
+        width: 230px;
+        height: 64px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+        overflow: visible;
+    }
+    .veterinary-logo::before { display: none; }
+    .veterinary-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+    .BioVet-logo {
+        width: 270px;
+        height: 72px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+    .BioVet-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+</style>
+
+<div class="admin-container">
+    <!-- Huellas animadas de fondo -->
+    <div class="paw-print paw-1">🐾</div>
+    <div class="paw-print paw-2">🐾</div>
+    <div class="paw-print paw-3">🐾</div>
+    <div class="paw-print paw-4">🐾</div>
+
+    <div class="container mt-4">
+        <div class="admin-header">
+            <div class="veterinary-logo">
+                <img src="{{ url_for('static', filename='img/logo-horizontal.svg') }}" alt="Logotipo de BioVet" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <i class="fas fa-paw veterinary-icon-fallback" style="display: none;"></i>
+            </div>
+            <h1 class="mb-4">Panel de Administración</h1>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Usuarios Registrados</h5>
+                        <h2 class="display-4">{{ usuarios }}</h2>
+                        <p class="card-text">Total de usuarios en el sistema</p>
+                        <a href="{{ url_for('lista_usuarios') }}" class="btn btn-light">Ver Detalle</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Pacientes</h5>
+                        <h2 class="display-4">{{ pacientes }}</h2>
+                        <p class="card-text">Mascotas registradas</p>
+                        <a href="{{ url_for('lista_pacientes') }}" class="btn btn-light">Ver Pacientes</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body">
+                        <h5 class="card-title">Citas Hoy</h5>
+                        <h2 class="display-4">{{ citas_hoy }}</h2>
+                        <p class="card-text">Citas programadas para hoy</p>
+                        <a href="{{ url_for('lista_citas') }}" class="btn btn-light">Ver Calendario</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        Gestión de Usuarios
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="{{ url_for('lista_usuarios') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-people-fill me-2"></i> Ver todos los usuarios
+                            </a>
+                            <a href="{{ url_for('register') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-person-plus-fill me-2"></i> Registrar nuevo usuario
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <i class="bi bi-person-badge me-2"></i> Asignar roles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        Reportes
+                    </div>
+                    <div class="list-group">
+                        <a href="{{ url_for('lista_facturas') }}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-graph-up me-2"></i> Ventas mensuales
+                        </a>
+                        <a href="{{ url_for('lista_citas') }}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-calendar-check me-2"></i> Citas por veterinario
+                        </a>
+                        <a href="{{ url_for('lista_servicios') }}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-file-medical me-2"></i> Servicios más solicitados
+                        </a>
+                        <a href="{{ url_for('inventario_farmacia') }}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-box-seam me-2"></i> Inventario farmacia
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        Configuración del Sistema
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <a href="#" class="btn btn-outline-primary btn-lg w-100">
+                                    <i class="bi bi-gear-fill mb-2 d-block" style="font-size: 2rem;"></i>
+                                    Configuración General
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="#" class="btn btn-outline-success btn-lg w-100">
+                                    <i class="bi bi-calendar-date mb-2 d-block" style="font-size: 2rem;"></i>
+                                    Horarios de Atención
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="#" class="btn btn-outline-danger btn-lg w-100">
+                                    <i class="bi bi-database-fill-gear mb-2 d-block" style="font-size: 2rem;"></i>
+                                    Respaldo de Datos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario de Citas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Calendario de Citas
+                </h2>
+                <a href="{{ url_for('nueva_cita') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Nueva Cita
+                </a>
+            </div>
+
+            <!-- Filtros y estadísticas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Citas Hoy</h5>
+                                    <h3 id="citasHoyCount">
+                                        {% set citas_hoy = [] %}
+                                        {% for cita in citas %}
+                                            {% if cita.fecha_hora.date() == today %}
+                                                {% if citas_hoy.append(cita) %}{% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {{ citas_hoy|length }}
+                                    </h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-calendar-day fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Confirmadas</h5>
+                                    <h3>{{ citas|selectattr('estado', 'equalto', 'confirmada')|list|length }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Pendientes</h5>
+                                    <h3>{{ citas|selectattr('estado', 'equalto', 'pendiente')|list|length }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Completadas</h5>
+                                    <h3>{{ citas|selectattr('estado', 'equalto', 'completada')|list|length }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-clipboard-check fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select" name="estado">
+                                <option value="">Todos los estados</option>
+                                <option value="pendiente" {% if request.args.get('estado') == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                                <option value="confirmada" {% if request.args.get('estado') == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                                <option value="completada" {% if request.args.get('estado') == 'completada' %}selected{% endif %}>Completada</option>
+                                <option value="cancelada" {% if request.args.get('estado') == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha desde</label>
+                            <input type="date" class="form-control" name="fecha_desde" value="{{ request.args.get('fecha_desde', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha hasta</label>
+                            <input type="date" class="form-control" name="fecha_hasta" value="{{ request.args.get('fecha_hasta', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-outline-primary d-block">
+                                <i class="fas fa-filter me-2"></i>Filtrar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de citas -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Lista de Citas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if citas %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Fecha y Hora</th>
+                                        <th>Paciente</th>
+                                        <th>Propietario</th>
+                                        <th>Servicio</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cita in citas|sort(attribute='fecha_hora') %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ cita.fecha_hora.strftime('%d/%m/%Y') }}</strong><br>
+                                            <small class="text-muted">{{ cita.fecha_hora.strftime('%H:%M') }}</small>
+                                        </td>
+                                        <td>
+                                            <strong>{{ cita.paciente.nombre }}</strong><br>
+                                            <small class="text-muted">{{ cita.paciente.especie }} - {{ cita.paciente.raza }}</small>
+                                        </td>
+                                        <td>
+                                            {{ cita.paciente.propietario.nombre }} {{ cita.paciente.propietario.apellido }}<br>
+                                            <small class="text-muted">{{ cita.paciente.propietario.email }}</small>
+                                        </td>
+                                        <td>
+                                            {% if cita.servicio %}
+                                                {{ cita.servicio.nombre }}<br>
+                                                <small class="text-success">Bs.{{ "%.2f"|format(cita.servicio.precio) }}</small>
+                                            {% else %}
+                                                <span class="text-muted">No especificado</span>
+                                            {% endif %}
+                                        </td>
+                                        
+                                        <td>
+                                            {% if cita.estado == 'pendiente' %}
+                                                <span class="badge bg-warning">Pendiente</span>
+                                            {% elif cita.estado == 'confirmada' %}
+                                                <span class="badge bg-success">Confirmada</span>
+                                            {% elif cita.estado == 'completada' %}
+                                                <span class="badge bg-info">Completada</span>
+                                            {% elif cita.estado == 'cancelada' %}
+                                                <span class="badge bg-danger">Cancelada</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{{ url_for('detalle_cita', id=cita.id) }}" 
+                                                   class="btn btn-outline-primary" title="Ver detalles">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if current_user.rol in ['veterinario', 'admin'] %}
+                                                    {% if cita.estado == 'pendiente' %}
+                                                        <button class="btn btn-outline-success btn-sm" 
+                                                                onclick="cambiarEstado({{ cita.id }}, 'confirmada')" 
+                                                                title="Confirmar cita">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                    {% if cita.estado in ['pendiente', 'confirmada'] %}
+                                                        <button class="btn btn-outline-info btn-sm" 
+                                                                onclick="cambiarEstado({{ cita.id }}, 'completada')" 
+                                                                title="Marcar como completada">
+                                                            <i class="fas fa-clipboard-check"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-danger btn-sm" 
+                                                                onclick="cambiarEstado({{ cita.id }}, 'cancelada')" 
+                                                                title="Cancelar cita">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay citas registradas</h5>
+                            <p class="text-muted">Comienza agendando tu primera cita</p>
+                            <a href="{{ url_for('nueva_cita') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Agendar Cita
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para confirmación de cambio de estado -->
+<div class="modal fade" id="modalEstado" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeConfirmacion"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmarCambio">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let citaIdSeleccionada = null;
+let nuevoEstado = null;
+
+function cambiarEstado(citaId, estado) {
+    citaIdSeleccionada = citaId;
+    nuevoEstado = estado;
+    
+    let mensaje = '';
+    if (estado === 'confirmada') {
+        mensaje = '¿Estás seguro de confirmar esta cita?';
+    } else if (estado === 'completada') {
+        mensaje = '¿Estás seguro de marcar esta cita como completada?';
+    } else if (estado === 'cancelada') {
+        mensaje = '¿Estás seguro de cancelar esta cita?';
+    }
+    
+    document.getElementById('mensajeConfirmacion').textContent = mensaje;
+    new bootstrap.Modal(document.getElementById('modalEstado')).show();
+}
+
+document.getElementById('confirmarCambio').addEventListener('click', function() {
+    if (citaIdSeleccionada && nuevoEstado) {
+        // Crear un formulario para enviar la petición POST
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/citas/${citaIdSeleccionada}/estado`;
+        
+        // Agregar campo hidden para el nuevo estado
+        const estadoInput = document.createElement('input');
+        estadoInput.type = 'hidden';
+        estadoInput.name = 'estado';
+        estadoInput.value = nuevoEstado;
+        form.appendChild(estadoInput);
+        
+        // Agregar token CSRF si existe
+        const csrfToken = document.querySelector('meta[name=csrf-token]');
+        if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken.getAttribute('content');
+            form.appendChild(csrfInput);
+        }
+        
+        // Enviar formulario
+        document.body.appendChild(form);
+        form.submit();
+    }
+});
+
+// Auto-actualizar la página cada 5 minutos para citas en tiempo real
+setTimeout(function() {
+    window.location.reload();
+}, 300000);
+</script>
+{% endblock %}

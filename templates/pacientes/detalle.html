@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle del Paciente{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ messages[0] }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Información general del paciente -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h2 class="h4 mb-0" id="paciente-nombre">Cargando...</h2>
+                    <div>
+                        <a href="#" id="nueva-cita-btn" class="btn btn-light btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i> Nueva Cita
+                        </a>
+                        <a href="#" id="nuevo-historial-btn" class="btn btn-light btn-sm ms-2" style="display: none;">
+                            <i class="bi bi-file-earmark-plus me-1"></i> Añadir Historial
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Información General</h4>
+                            <table class="table table-hover">
+                                <tbody>
+                                    <tr><th>Especie:</th><td id="paciente-especie">-</td></tr>
+                                    <tr><th>Raza:</th><td id="paciente-raza">-</td></tr>
+                                    <tr><th>Edad:</th><td id="paciente-edad">-</td></tr>
+                                    <tr><th>Nacimiento:</th><td id="paciente-nacimiento">-</td></tr>
+                                    <tr><th>Género:</th><td id="paciente-genero">-</td></tr>
+                                    <tr><th>Color:</th><td id="paciente-color">-</td></tr>
+                                    <tr><th>Peso:</th><td id="paciente-peso">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h4>Información del Propietario</h4>
+                            <table class="table table-hover">
+                                <tbody>
+                                    <tr><th>Nombre:</th><td id="propietario-nombre">-</td></tr>
+                                    <tr><th>Email:</th><td id="propietario-email">-</td></tr>
+                                    <tr><th>Registro:</th><td id="paciente-registro">-</td></tr>
+                                </tbody>
+                            </table>
+
+                            <h4 class="mt-4">Estado de Salud</h4>
+                            <div class="alert alert-info">
+                                <p><strong>Última Revisión:</strong> <span id="ultima-revision">No hay registros previos</span></p>
+                                <p><strong>Estado:</strong> <span id="estado-salud" class="badge bg-warning text-dark">Pendiente de revisión</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalles clínicos -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="h5 mb-0">Detalle Clínico Reciente</h3>
+                </div>
+                <div class="card-body" id="detalle-clinico">
+                    <p class="text-center text-muted">Cargando datos del historial...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Datos seguros sin serialización directa -->
+<script>
+const pacienteData = {
+    id: {{ paciente.id }},
+    nombre: "{{ paciente.nombre }}",
+    especie: "{{ paciente.especie }}",
+    raza: "{{ paciente.raza }}",
+    fecha_nacimiento: "{{ paciente.fecha_nacimiento.strftime('%Y-%m-%d') if paciente.fecha_nacimiento else '' }}",
+    genero: "{{ paciente.genero }}",
+    color: "{{ paciente.color }}",
+    peso: {{ paciente.peso }},
+    fecha_registro: "{{ paciente.fecha_registro.strftime('%Y-%m-%d') }}",
+    propietario: {
+        nombre: "{{ paciente.propietario.nombre }}",
+        apellido: "{{ paciente.propietario.apellido }}",
+        email: "{{ paciente.propietario.email }}"
+    }
+};
+
+const historialData = [
+    {% for h in historial %}
+    {
+        id: {{ h.id }},
+        fecha: "{{ h.fecha.strftime('%Y-%m-%d') }}",
+        motivo: `{{ h.motivo|default('')|replace('\n', '\\n')|replace('"', '\\"') }}`,
+        diagnostico: `{{ h.diagnostico|default('')|replace('\n', '\\n')|replace('"', '\\"') }}`,
+        tratamiento: `{{ h.tratamiento|default('')|replace('\n', '\\n')|replace('"', '\\"') }}`,
+        observaciones: `{{ h.observaciones|default('')|replace('\n', '\\n')|replace('"', '\\"') }}`,
+        servicio: {% if h.servicio %}{ nombre: "{{ h.servicio.nombre }}", precio: "{{ '%.2f'|format(h.servicio.precio) }}" }{% else %}null{% endif %},
+        veterinario: {
+            nombre: "{{ h.veterinario.nombre }}",
+            apellido: "{{ h.veterinario.apellido }}"
+        }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const currentUserRole = "{{ current_user.rol }}";
+</script>
+
+<script>
+function formatearFecha(fechaStr) {
+    return new Date(fechaStr).toLocaleDateString('es-ES');
+}
+
+function calcularEdad(fecha) {
+    if (!fecha) return "No disponible";
+    const hoy = new Date();
+    const nacimiento = new Date(fecha);
+    let años = hoy.getFullYear() - nacimiento.getFullYear();
+    let meses = hoy.getMonth() - nacimiento.getMonth();
+    if (meses < 0) { años--; meses += 12; }
+    return años > 0 ? `${años} año${años > 1 ? 's' : ''}${meses ? ' y ' + meses + ' mes' + (meses > 1 ? 'es' : '') : ''}` : `${meses} mes${meses > 1 ? 'es' : ''}`;
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    // Información general
+    document.getElementById('paciente-nombre').textContent = pacienteData.nombre;
+    document.getElementById('paciente-especie').textContent = pacienteData.especie;
+    document.getElementById('paciente-raza').textContent = pacienteData.raza;
+    document.getElementById('paciente-edad').textContent = calcularEdad(pacienteData.fecha_nacimiento);
+    document.getElementById('paciente-nacimiento').textContent = formatearFecha(pacienteData.fecha_nacimiento);
+    document.getElementById('paciente-genero').textContent = pacienteData.genero;
+    document.getElementById('paciente-color').textContent = pacienteData.color;
+    document.getElementById('paciente-peso').textContent = pacienteData.peso + ' kg';
+    document.getElementById('paciente-registro').textContent = formatearFecha(pacienteData.fecha_registro);
+    document.getElementById('propietario-nombre').textContent = pacienteData.propietario.nombre + ' ' + pacienteData.propietario.apellido;
+    document.getElementById('propietario-email').textContent = pacienteData.propietario.email;
+
+    document.getElementById('nueva-cita-btn').href = `/citas/nueva?paciente_id=${pacienteData.id}`;
+    const nuevoHistorialBtn = document.getElementById('nuevo-historial-btn');
+    if (currentUserRole === 'admin' || currentUserRole === 'veterinario') {
+        nuevoHistorialBtn.style.display = 'inline-block';
+        nuevoHistorialBtn.href = `/historial/nuevo/${pacienteData.id}`;
+    }
+
+    // Estado y detalle
+    if (historialData.length > 0) {
+        const h = historialData[0];
+        document.getElementById('ultima-revision').textContent = formatearFecha(h.fecha);
+        const estado = document.getElementById('estado-salud');
+        const diag = (h.diagnostico || "").toLowerCase();
+        estado.className = diag.includes('grave') || diag.includes('urgente') ? 'badge bg-danger' : 'badge bg-success';
+        estado.textContent = diag.includes('grave') || diag.includes('urgente') ? 'Requiere atención' : 'Saludable';
+
+        let detalle = `<p><strong>Servicio:</strong> ${h.servicio?.nombre || 'No especificado'} ${h.servicio?.precio ? ` - Bs. ${h.servicio.precio}` : ''}</p>`;
+        detalle += `<p><strong>Motivo de la Consulta:</strong><br>${h.motivo || 'No registrado'}</p>`;
+        detalle += `<p><strong>Diagnóstico:</strong><br>${h.diagnostico || 'No registrado'}</p>`;
+        detalle += `<p><strong>Tratamiento:</strong><br>${h.tratamiento || 'No registrado'}</p>`;
+        detalle += `<p><strong>Observaciones:</strong><br>${h.observaciones || 'No registrado'}</p>`;
+        detalle += `<p class="text-muted"><strong>Veterinario:</strong> ${h.veterinario.nombre} ${h.veterinario.apellido}</p>`;
+        document.getElementById('detalle-clinico').innerHTML = detalle;
+    } else {
+        document.getElementById('detalle-clinico').innerHTML = `<p class="text-center">No hay historial clínico disponible</p>`;
+    }
+});
+</script>
+{% endblock %}
