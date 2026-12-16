@@ -220,13 +220,25 @@ def demo_login():
     if not app.config['DEMO_LOGIN_ENABLED']:
         abort(404)
 
-    demo_admin = Usuario.query.filter_by(
-        email='admin@veterinaria.com', rol='admin'
-    ).first_or_404()
+    demo_admin = Usuario.query.filter_by(email='admin@veterinaria.com').first()
+    if not demo_admin:
+        demo_admin = Usuario(
+            email='admin@veterinaria.com',
+            password=generate_password_hash(os.getenv('DEMO_ADMIN_PASSWORD', 'BioVetDemo2026!')),
+            nombre='Administrador',
+            apellido='Demo',
+            rol='admin'
+        )
+        db.session.add(demo_admin)
+    else:
+        demo_admin.rol = 'admin'
+    db.session.commit()
+
     login_user(demo_admin, remember=False, fresh=True)
     session['demo_read_only'] = True
     flash('Estás en una sesión demo de solo lectura.')
     return redirect(url_for('admin_dashboard'))
+
 
 # Rutas principales
 @app.route('/')
